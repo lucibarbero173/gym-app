@@ -1,4 +1,4 @@
-import { Activity, CalendarCheck, ClipboardList, House, QrCode, UserRound, Wallet } from 'lucide-react'
+import { Activity, CalendarCheck, ClipboardList, House, QrCode, Trophy, Wallet } from 'lucide-react'
 import { Shell, type ItemNav } from '../components/Shell'
 import type { ItemMenu } from '../components/UserMenu'
 
@@ -7,7 +7,7 @@ const items: ItemNav[] = [
   { to: '/socio/rutina', texto: 'Rutina', icono: ClipboardList },
   { to: '/socio/qr', texto: 'Mi QR', icono: QrCode, destacado: true },
   { to: '/socio/evolucion', texto: 'Evolución', icono: Activity },
-  { to: '/socio/datos', texto: 'Perfil', icono: UserRound },
+  { to: '/socio/logros', texto: 'Logros', icono: Trophy },
 ]
 
 const menuExtra: ItemMenu[] = [

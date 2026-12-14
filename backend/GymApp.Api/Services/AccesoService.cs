@@ -34,7 +34,8 @@ public class AccesoService(
     IHistorialService historial,
     IUsuarioActual usuarioActual,
     IReloj reloj,
-    IOptions<GimnasioOptions> opciones) : IAccesoService
+    IOptions<GimnasioOptions> opciones,
+    IGamificacionService gamificacion) : IAccesoService
 {
     private static readonly CultureInfo Ar = CultureInfo.GetCultureInfo("es-AR");
     private readonly GimnasioOptions _op = opciones.Value;
@@ -88,6 +89,7 @@ public class AccesoService(
         if (!evaluacion.Dto.Permitido) detalle += $" (el sistema lo hubiera rechazado: {string.Join("; ", evaluacion.Dto.Motivos)})";
         historial.Registrar(nameof(Asistencia), asistencia.Id, "IngresoManual", detalle, socio.Id);
         await db.SaveChangesAsync();
+        await gamificacion.ProcesarSocioAsync(socio.Id);
 
         return await NotificarAsync(new ResultadoAccesoDto(
             TipoResultadoAcceso.Entrada, true, Nombre(socio), [], evaluacion.Dto.Avisos, evaluacion.Dto, 0));
@@ -133,6 +135,7 @@ public class AccesoService(
             RegistradoPorId = usuarioActual.Id
         });
         await db.SaveChangesAsync();
+        await gamificacion.ProcesarSocioAsync(socio.Id);
 
         return await NotificarAsync(new ResultadoAccesoDto(
             TipoResultadoAcceso.Entrada, true, Nombre(socio), [], evaluacion.Dto.Avisos, evaluacion.Dto, 0));

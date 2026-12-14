@@ -20,6 +20,10 @@ public class AlumnosController(IAlumnoService alumnos, IEvolucionService evoluci
     [HttpGet("{socioId:int}")]
     public async Task<ActionResult<AlumnoDto>> Obtener(int socioId) => Ok(await alumnos.ObtenerAsync(socioId));
 
+    /// <summary>Racha y medallas (sin puntos): para que el profe pueda felicitarlo.</summary>
+    [HttpGet("{socioId:int}/logros")]
+    public async Task<ActionResult<GamificacionSocioDto>> Logros(int socioId) => Ok(await alumnos.LogrosAsync(socioId));
+
     /// <summary>Fotos de progreso de mi alumno, solo si las compartió. El admin no tiene acceso (dato de salud).</summary>
     [HttpGet("{socioId:int}/fotos")]
     [Authorize(Roles = Roles.Profesor)]

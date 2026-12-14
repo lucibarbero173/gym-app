@@ -141,6 +141,54 @@ namespace GymApp.Api.Migrations
                     b.ToTable("Asistencias", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.Canje", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("FechaResolucion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FechaSolicitud")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MotivoCancelacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("PremioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Puntos")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ResueltoPorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("PremioId");
+
+                    b.HasIndex("ResueltoPorId");
+
+                    b.HasIndex("SocioId");
+
+                    b.ToTable("Canjes", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.CategoriaGasto", b =>
                 {
                     b.Property<int>("Id")
@@ -277,6 +325,78 @@ namespace GymApp.Api.Migrations
                     b.HasIndex("SocioId", "FechaSubida");
 
                     b.ToTable("CertificadosAptitud", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Desafio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("FechaFin")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FechaInicio")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Meta")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("PuntosPremio")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Desafios", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.DesafioCumplido", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("DesafioId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId");
+
+                    b.HasIndex("DesafioId", "SocioId")
+                        .IsUnique();
+
+                    b.ToTable("DesafiosCumplidos", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Dispositivo", b =>
@@ -627,6 +747,167 @@ namespace GymApp.Api.Migrations
                     b.ToTable("IntentosAcceso", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.Medalla", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int>("Puntos")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Umbral")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Medallas", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activa = true,
+                            Descripcion = "Tu primera visita al gimnasio.",
+                            Nombre = "Primer paso",
+                            Puntos = 20,
+                            Tipo = "VisitasTotales",
+                            Umbral = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activa = true,
+                            Descripcion = "12 días entrenando en un mismo mes.",
+                            Nombre = "Mes a fondo",
+                            Puntos = 50,
+                            Tipo = "AsistenciasMes",
+                            Umbral = 12
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Activa = true,
+                            Descripcion = "4 semanas seguidas cumpliendo tu meta de días.",
+                            Nombre = "Constancia",
+                            Puntos = 40,
+                            Tipo = "RachaSemanas",
+                            Umbral = 4
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Activa = true,
+                            Descripcion = "8 semanas seguidas cumpliendo tu meta de días.",
+                            Nombre = "Imparable",
+                            Puntos = 80,
+                            Tipo = "RachaSemanas",
+                            Umbral = 8
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Activa = true,
+                            Descripcion = "12 semanas seguidas cumpliendo tu meta de días.",
+                            Nombre = "Hábito de hierro",
+                            Puntos = 150,
+                            Tipo = "RachaSemanas",
+                            Umbral = 12
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Activa = true,
+                            Descripcion = "50 días entrenando en el gimnasio.",
+                            Nombre = "50 visitas",
+                            Puntos = 60,
+                            Tipo = "VisitasTotales",
+                            Umbral = 50
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Activa = true,
+                            Descripcion = "100 días entrenando en el gimnasio.",
+                            Nombre = "100 visitas",
+                            Puntos = 120,
+                            Tipo = "VisitasTotales",
+                            Umbral = 100
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Activa = true,
+                            Descripcion = "Llegaste a tu primera meta de peso.",
+                            Nombre = "Meta cumplida",
+                            Puntos = 60,
+                            Tipo = "MetasPeso",
+                            Umbral = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Activa = true,
+                            Descripcion = "Un año desde que te inscribiste.",
+                            Nombre = "Un año juntos",
+                            Puntos = 100,
+                            Tipo = "Antiguedad",
+                            Umbral = 12
+                        });
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.MedallaSocio", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<int>("MedallaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Periodo")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedallaId");
+
+                    b.HasIndex("SocioId", "MedallaId", "Periodo")
+                        .IsUnique();
+
+                    b.ToTable("MedallasSocios", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.MedicionCorporal", b =>
                 {
                     b.Property<int>("Id")
@@ -721,6 +1002,51 @@ namespace GymApp.Api.Migrations
                     b.HasIndex("SocioId", "FechaVencimiento");
 
                     b.ToTable("Membresias", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.MovimientoPuntos", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Puntos")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("SocioId", "Clave")
+                        .IsUnique();
+
+                    b.ToTable("MovimientosPuntos", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Notificacion", b =>
@@ -903,6 +1229,37 @@ namespace GymApp.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Planes", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Premio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("CostoPuntos")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int?>("Stock")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Premios", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Profesor", b =>
@@ -1220,6 +1577,9 @@ namespace GymApp.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<bool>("OcultarEnRanking")
+                        .HasColumnType("boolean");
+
                     b.Property<DateOnly?>("RiesgoAltoDesde")
                         .HasColumnType("date");
 
@@ -1422,6 +1782,30 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.Canje", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Premio", "Premio")
+                        .WithMany()
+                        .HasForeignKey("PremioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GymApp.Api.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResueltoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Premio");
+
+                    b.Navigation("Socio");
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.CertificadoAptitud", b =>
                 {
                     b.HasOne("GymApp.Api.Models.ApplicationUser", "RevisadoPor")
@@ -1446,6 +1830,25 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
 
                     b.Navigation("SubidoPor");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.DesafioCumplido", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Desafio", "Desafio")
+                        .WithMany("Cumplidos")
+                        .HasForeignKey("DesafioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Desafio");
+
+                    b.Navigation("Socio");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.FotoProgreso", b =>
@@ -1522,6 +1925,25 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.MedallaSocio", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Medalla", "Medalla")
+                        .WithMany()
+                        .HasForeignKey("MedallaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medalla");
+
+                    b.Navigation("Socio");
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.MedicionCorporal", b =>
                 {
                     b.HasOne("GymApp.Api.Models.Socio", "Socio")
@@ -1548,6 +1970,17 @@ namespace GymApp.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Plan");
+
+                    b.Navigation("Socio");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.MovimientoPuntos", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Socio");
                 });
@@ -1776,6 +2209,11 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Profesor");
 
                     b.Navigation("Socio");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Desafio", b =>
+                {
+                    b.Navigation("Cumplidos");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Membresia", b =>

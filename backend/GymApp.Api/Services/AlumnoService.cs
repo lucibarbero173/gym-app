@@ -16,6 +16,9 @@ public interface IAlumnoService
     Task<IReadOnlyList<AlumnoListadoDto>> ListarAsync(string? busqueda, bool todos);
     Task<AlumnoDto> ObtenerAsync(int socioId);
     Task<ResumenProfesorDto> ResumenAsync();
+
+    /// <summary>Racha y medallas del alumno (sin puntos ni canjes), con el mismo permiso que su ficha.</summary>
+    Task<GamificacionSocioDto> LogrosAsync(int socioId);
 }
 
 public class AlumnoService(
@@ -24,7 +27,8 @@ public class AlumnoService(
     IEntrenamientoService entrenamiento,
     IUsuarioActual usuarioActual,
     IReloj reloj,
-    IOptions<AlertasOptions> alertas) : IAlumnoService
+    IOptions<AlertasOptions> alertas,
+    IGamificacionService gamificacion) : IAlumnoService
 {
     /// <summary>Días sin venir a partir de los cuales el profesor ve al alumno en "hace mucho que no viene" (el mismo umbral que la alerta).</summary>
     private readonly int DiasSinVenir = alertas.Value.DiasSinVenir;
@@ -77,15 +81,31 @@ public class AlumnoService(
             f.Id, f.Nombre, f.Apellido, f.Estado, f.EsMio, f.Activa?.Nombre, f.Activa?.Profesor, f.UltimaVisita, f.UltimaSesion)).ToList();
     }
 
+    public async Task<GamificacionSocioDto> LogrosAsync(int socioId)
+    {
+        var profesorId = await ProfesorIdAsync();
+        var estado = await db.Socios.AsNoTracking().Where(s => s.Id == socioId).Select(s => (EstadoSocio?)s.Estado).FirstOrDefaultAsync()
+            ?? throw new NoEncontradoException("El socio no existe.");
+        await VerificarAccesoAsync(profesorId, socioId, estado);
+        return await gamificacion.DeSocioAsync(socioId, incluirPuntos: false);
+    }
+
+    /// <summary>El profesor ve a sus alumnos (cualquier rutina suya) y a los socios activos.</summary>
+    private async Task<bool> VerificarAccesoAsync(int? profesorId, int socioId, EstadoSocio estado)
+    {
+        var esMio = profesorId is not null && await db.Rutinas.AnyAsync(r => r.SocioId == socioId && r.ProfesorId == profesorId);
+        if (profesorId is not null && !esMio && estado != EstadoSocio.Activo)
+            throw new SinPermisoException("Solo podés ver a tus alumnos o a socios activos.");
+        return esMio;
+    }
+
     public async Task<AlumnoDto> ObtenerAsync(int socioId)
     {
         var profesorId = await ProfesorIdAsync();
         var socio = await db.Socios.AsNoTracking().Include(s => s.Usuario).FirstOrDefaultAsync(s => s.Id == socioId)
             ?? throw new NoEncontradoException("El socio no existe.");
 
-        var esMio = profesorId is not null && await db.Rutinas.AnyAsync(r => r.SocioId == socioId && r.ProfesorId == profesorId);
-        if (profesorId is not null && !esMio && socio.Estado != EstadoSocio.Activo)
-            throw new SinPermisoException("Solo podés ver a tus alumnos o a socios activos.");
+        var esMio = await VerificarAccesoAsync(profesorId, socioId, socio.Estado);
 
         var hoy = reloj.Hoy;
         var inicioMes = reloj.InicioDelDiaUtc(new DateOnly(hoy.Year, hoy.Month, 1));

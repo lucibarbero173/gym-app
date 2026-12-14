@@ -598,6 +598,11 @@ export type TipoNotificacion =
   | 'AptoAprobado'
   | 'AptoRechazado'
   | 'Resumen'
+  | 'MedallaGanada'
+  | 'DesafioCumplido'
+  | 'CanjePedido'
+  | 'CanjeEntregado'
+  | 'CanjeCancelado'
 
 export interface Notificacion {
   id: number
@@ -763,4 +768,176 @@ export interface IntelligenceMes {
   nuevos: number
   bajas: number
   activos: number
+}
+
+// ---------- Fase 7: gamificación ----------
+
+export type TipoMedalla = 'AsistenciasMes' | 'RachaSemanas' | 'VisitasTotales' | 'MetasPeso' | 'Antiguedad'
+export type TipoDesafio = 'Visitas' | 'Entrenamientos'
+export type EstadoDesafio = 'Proximo' | 'EnCurso' | 'Terminado'
+export type EstadoCanje = 'Pendiente' | 'Entregado' | 'Cancelado'
+export type TipoMovimientoPuntos = 'Asistencia' | 'Entrenamiento' | 'Medalla' | 'Desafio' | 'Canje' | 'CanjeDevuelto'
+
+export interface Racha {
+  actual: number
+  mejor: number
+  metaDias: number
+  diasEstaSemana: number
+  metaPropia: boolean
+}
+
+export interface ResumenGamificacion {
+  saldo: number
+  puntosMes: number
+  racha: Racha
+  puestoRanking: number | null
+  ocultoEnRanking: boolean
+  medallasGanadas: number
+  proximaMedalla: { id: number; nombre: string; descripcion: string; progreso: number; umbral: number } | null
+  canjesPendientes: number
+}
+
+export interface MedallaProgreso {
+  id: number
+  tipo: TipoMedalla
+  nombre: string
+  descripcion: string
+  umbral: number
+  puntos: number
+  progreso: number
+  ganada: FechaISO | null
+  veces: number
+}
+
+export interface FilaRanking {
+  puesto: number
+  socioId: number
+  nombre: string
+  puntos: number
+  esVos: boolean
+}
+
+export interface Ranking {
+  mes: string
+  filas: FilaRanking[]
+  yo: FilaRanking | null
+  oculto: boolean
+}
+
+export interface DesafioSocio {
+  id: number
+  nombre: string
+  descripcion: string | null
+  tipo: TipoDesafio
+  meta: number
+  progreso: number
+  fechaInicio: FechaISO
+  fechaFin: FechaISO
+  puntosPremio: number
+  estado: EstadoDesafio
+  cumplido: FechaISO | null
+}
+
+export interface Premio {
+  id: number
+  nombre: string
+  descripcion: string | null
+  costoPuntos: number
+  stock: number | null
+  activo: boolean
+}
+
+export interface Canje {
+  id: number
+  socioId: number
+  socio: string
+  premioId: number
+  premio: string
+  puntos: number
+  estado: EstadoCanje
+  fechaSolicitud: string
+  fechaResolucion: string | null
+  motivoCancelacion: string | null
+}
+
+export interface MovimientoPuntos {
+  id: number
+  fecha: FechaISO
+  puntos: number
+  tipo: TipoMovimientoPuntos
+  descripcion: string
+}
+
+export interface Medalla {
+  id: number
+  tipo: TipoMedalla
+  nombre: string
+  descripcion: string
+  umbral: number
+  puntos: number
+  activa: boolean
+  ganadas: number
+}
+
+export interface GuardarMedalla {
+  tipo: TipoMedalla
+  nombre: string
+  descripcion: string
+  umbral: number
+  puntos: number
+  activa: boolean
+}
+
+export interface Desafio {
+  id: number
+  nombre: string
+  descripcion: string | null
+  tipo: TipoDesafio
+  meta: number
+  fechaInicio: FechaISO
+  fechaFin: FechaISO
+  puntosPremio: number
+  activo: boolean
+  estado: EstadoDesafio
+  cumplidos: number
+}
+
+export interface GuardarDesafio {
+  nombre: string
+  descripcion: string | null
+  tipo: TipoDesafio
+  meta: number
+  fechaInicio: FechaISO
+  fechaFin: FechaISO
+  puntosPremio: number
+  activo: boolean
+}
+
+export interface GuardarPremio {
+  nombre: string
+  descripcion: string | null
+  costoPuntos: number
+  stock: number | null
+  activo: boolean
+}
+
+export interface MedallaGanada {
+  medallaId: number
+  nombre: string
+  descripcion: string
+  fecha: FechaISO
+  veces: number
+}
+
+export interface GamificacionSocio {
+  saldo: number | null
+  puntosMes: number | null
+  racha: Racha
+  medallas: MedallaGanada[]
+}
+
+export interface CumplidoDesafio {
+  socioId: number
+  socio: string
+  fecha: FechaISO
 }

@@ -32,6 +32,7 @@ public class AlertasService(
     IReloj reloj,
     IOptions<AlertasOptions> alertas,
     IOptions<GimnasioOptions> gimnasio,
+    IGamificacionService gamificacion,
     ILogger<AlertasService> logger) : IAlertasService
 {
     private readonly AlertasOptions _op = alertas.Value;
@@ -80,6 +81,8 @@ public class AlertasService(
             ejecucion.Fin = reloj.AhoraUtc;
             await db.SaveChangesAsync(ct);
             await LimpiarAsync(ct);
+            // Medallas que dependen del paso del tiempo (antigüedad) y lo que haya quedado sin acreditar.
+            await gamificacion.ProcesarTodosAsync();
             logger.LogInformation("Alertas del {Dia}: {Cantidad} notificaciones nuevas.", ejecucion.Dia, ejecucion.Generadas);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -233,7 +236,7 @@ public class AlertasService(
 
         if (aptos.Count > 0)
             Resumen(nuevas, admins, "Aptos", $"{Cantidad(aptos.Count, "apto físico vence", "aptos físicos vencen")} en los próximos {_op.DiasAvisoApto} días",
-                $"{Nombres(aptos.Select(a => a.Socio))}. Vencido, bloquea el ingreso.", LinkSocios(aptos.Select(a => a.Socio)));
+                $"{Nombres(aptos.Select(a => a.Socio))}. Al vencer, se bloquea el ingreso hasta que haya un certificado nuevo.", LinkSocios(aptos.Select(a => a.Socio)));
     }
 
     // ---------- Cumpleaños ----------

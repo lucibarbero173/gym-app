@@ -30,7 +30,8 @@ public class EntrenamientoService(
     ISocioService socios,
     IUsuarioActual usuarioActual,
     IReloj reloj,
-    IOptions<GimnasioOptions> gimnasio) : IEntrenamientoService
+    IOptions<GimnasioOptions> gimnasio,
+    IGamificacionService gamificacion) : IEntrenamientoService
 {
     private readonly int _sesionesParaSubir = Math.Max(1, gimnasio.Value.SesionesParaSubirCarga);
 
@@ -150,6 +151,7 @@ public class EntrenamientoService(
         sesion.Comentario = string.IsNullOrWhiteSpace(request.Comentario) ? null : request.Comentario.Trim();
         sesion.Series.AddRange(registros);
         await db.SaveChangesAsync();
+        await gamificacion.ProcesarSocioAsync(socioId);
 
         var hechos = registros.Select(r => r.RutinaEjercicioId).ToHashSet();
         var sugerencias = (await SugerenciasAsync([socioId])).GetValueOrDefault(socioId, [])

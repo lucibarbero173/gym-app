@@ -22,6 +22,7 @@ builder.Services.Configure<GimnasioOptions>(config.GetSection(GimnasioOptions.Se
 builder.Services.Configure<AlmacenamientoOptions>(config.GetSection(AlmacenamientoOptions.Seccion));
 builder.Services.Configure<AlertasOptions>(config.GetSection(AlertasOptions.Seccion));
 builder.Services.Configure<NegocioOptions>(config.GetSection(NegocioOptions.Seccion));
+builder.Services.Configure<GamificacionOptions>(config.GetSection(GamificacionOptions.Seccion));
 
 var jwt = config.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
 if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
@@ -90,12 +91,14 @@ builder.Services
 builder.Services.AddAuthorization();
 
 // ---------- Límite de intentos en endpoints públicos de auth ----------
+// Intentos por minuto y por IP ("Seguridad:IntentosAuthPorMinuto", 20 por defecto).
+var intentosAuth = config.GetValue("Seguridad:IntentosAuthPorMinuto", 20);
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "desconocido",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = intentosAuth, Window = TimeSpan.FromMinutes(1) }));
 });
 
 // ---------- CORS ----------
@@ -137,6 +140,8 @@ builder.Services.AddScoped<IAlertasService, AlertasService>();
 builder.Services.AddScoped<IGastoService, GastoService>();
 builder.Services.AddScoped<IRiesgoService, RiesgoService>();
 builder.Services.AddScoped<IIntelligenceService, IntelligenceService>();
+builder.Services.AddScoped<IGamificacionService, GamificacionService>();
+builder.Services.AddScoped<IGamificacionAdminService, GamificacionAdminService>();
 builder.Services.AddSingleton<IAlmacenamientoArchivos, AlmacenamientoLocal>();
 builder.Services.AddSingleton<IProcesadorImagenes, ProcesadorImagenes>();
 builder.Services.AddSingleton<IQrTokenService, QrTokenService>();
@@ -181,6 +186,18 @@ app.UseRateLimiter();
 app.MapControllers();
 app.MapHub<OcupacionHub>(OcupacionHub.Ruta);
 
-await DbSeeder.SeedAsync(app.Services);
+// Solo en Development:
+//   --reset-db  borra la base y la vuelve a crear con los datos de prueba (la usan las pruebas automáticas, en su propia base).
+//   --demo      borra la base y la carga con datos de demostración.
+var demo = app.Environment.IsDevelopment() && args.Contains("--demo");
+if (app.Environment.IsDevelopment() && (demo || args.Contains("--reset-db")))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    app.Logger.LogWarning("Recreando la base de datos {Base}…", db.Database.GetDbConnection().Database);
+    await db.Database.EnsureDeletedAsync();
+    await db.Database.MigrateAsync();
+}
+await DbSeeder.SeedAsync(app.Services, demo);
 
 app.Run();

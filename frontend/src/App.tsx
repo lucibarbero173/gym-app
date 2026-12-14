@@ -46,6 +46,8 @@ const Notificaciones = perezoso(() => import('./pages/Notificaciones'), 'Notific
 const Historial = perezoso(() => import('./pages/admin/Historial'), 'Historial')
 const Gastos = perezoso(() => import('./pages/admin/Gastos'), 'Gastos')
 const Riesgo = perezoso(() => import('./pages/admin/Riesgo'), 'Riesgo')
+const Gamificacion = perezoso(() => import('./pages/admin/Gamificacion'), 'Gamificacion')
+const Logros = perezoso(() => import('./pages/socio/Logros'), 'Logros')
 
 function Raiz() {
   const { usuario } = useAuth()
@@ -84,6 +86,7 @@ export default function App() {
               <Route path="historial" element={<Historial />} />
               <Route path="gastos" element={<Gastos />} />
               <Route path="riesgo" element={<Riesgo />} />
+              <Route path="gamificacion" element={<Gamificacion />} />
               <Route path="notificaciones" element={<Notificaciones />} />
               <Route path="cuenta" element={<MiCuenta />} />
             </Route>
@@ -112,6 +115,7 @@ export default function App() {
               <Route path="progreso" element={<MiProgreso />} />
               <Route path="asistencias" element={<MisAsistencias />} />
               <Route path="evolucion" element={<Evolucion />} />
+              <Route path="logros" element={<Logros />} />
               <Route path="pagos" element={<MisPagos />} />
               <Route path="datos" element={<MisDatos />} />
               <Route path="notificaciones" element={<Notificaciones />} />

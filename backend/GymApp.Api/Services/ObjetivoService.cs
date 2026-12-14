@@ -19,7 +19,7 @@ public interface IObjetivoService
     Task<HashSet<DateOnly>> DiasEntrenadosAsync(int socioId, DateOnly desde, DateOnly hasta);
 }
 
-public class ObjetivoService(AppDbContext db, IReloj reloj) : IObjetivoService
+public class ObjetivoService(AppDbContext db, IReloj reloj, IGamificacionService gamificacion) : IObjetivoService
 {
     public async Task<ObjetivosDto> ObtenerAsync(int socioId)
     {
@@ -152,6 +152,7 @@ public class ObjetivoService(AppDbContext db, IReloj reloj) : IObjetivoService
         {
             objetivo.FechaAlcanzado = ultima.Fecha;
             await db.SaveChangesAsync();
+            await gamificacion.ProcesarSocioAsync(socioId);
         }
     }
 

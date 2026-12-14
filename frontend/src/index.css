@@ -940,3 +940,74 @@ button.switch { border: 0; padding: 0; cursor: pointer; flex: none; }
   .grilla-stats-dash .stat-titulo { font-size: 0.78rem; }
 }
 .alerta a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+/* ---------- Fase 7: gamificación ---------- */
+.tarjeta-puntos { display: block; color: inherit; text-decoration: none; }
+.tarjeta-puntos:hover { box-shadow: var(--sombra-elevada); }
+.tarjeta-puntos:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.puntos-fila { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 0.75rem; align-items: center; }
+.puntos-dato { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.puntos-valor { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 1.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.puntos-flecha { color: var(--texto-3); }
+.puntos-proxima { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; }
+.puntos-proxima svg { vertical-align: -2px; color: var(--aviso); }
+.puntos-semana-texto { margin: 0.6rem 0 0; }
+.icono-racha { color: var(--texto-3); }
+.icono-racha.on { color: #f97316; }
+@media (max-width: 520px) {
+  .puntos-fila { grid-template-columns: repeat(3, 1fr); }
+  .puntos-flecha { display: none; }
+  .puntos-valor { font-size: 1.25rem; }
+}
+
+.logros-cabecera { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; background: var(--surface); box-shadow: var(--sombra); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1.1rem; }
+.logros-cabecera > div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.logros-racha-ayuda { grid-column: 1 / -1; margin: 0.2rem 0 0; }
+
+.grilla-medallas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.medalla { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.8rem; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--borde); }
+.medalla-texto { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; flex: 1; }
+.medalla-icono { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--texto-3); }
+.medalla.ganada .medalla-icono { background: var(--aviso-fondo); color: var(--aviso); box-shadow: inset 0 0 0 2px var(--aviso); }
+.medalla-icono.chico { width: 30px; height: 30px; background: var(--aviso-fondo); color: var(--aviso); }
+.medalla-celda { display: inline-flex; gap: 0.6rem; align-items: flex-start; }
+.medallas-chips { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.medallas-chips svg { color: var(--aviso); }
+
+.ranking { list-style: none; margin: 0 0 1rem; padding: 0; counter-reset: none; }
+.ranking li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0.6rem; align-items: center; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--borde); }
+.ranking li:last-child { border-bottom: none; }
+.ranking li.vos { background: var(--acento-suave); border-radius: 8px; font-weight: 600; }
+.ranking li.ranking-separado { margin-top: 0.6rem; border-top: 1px dashed var(--borde-fuerte); }
+.ranking-puesto { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; background: var(--surface-3); color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ranking-puesto.puesto-1 { background: var(--aviso); color: #1a0a0a; }
+.ranking-puesto.puesto-2 { background: #cbd5e1; color: #1a0a0a; }
+.ranking-puesto.puesto-3 { background: #d97706; color: #1a0a0a; }
+.ranking-nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+.ranking-puntos { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ranking-check { margin: 0; }
+
+.lista-desafios { display: grid; gap: 0.9rem; }
+.lista-desafios .tarjeta { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.lista-desafios .tarjeta p { margin: 0; }
+.desafio.cumplido .barra-progreso > span { background: var(--ok); }
+
+.grilla-premios { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.premio { display: flex; gap: 0.75rem; align-items: center; padding: 0.8rem; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--borde); }
+.premio-icono { flex: none; color: var(--acento-texto); }
+.premio-texto { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; min-width: 0; }
+.premio-costo { font-weight: 700; font-size: 0.9rem; }
+.premio .btn { flex: none; }
+
+.lista-movimientos { list-style: none; margin: 0; padding: 0; }
+.lista-movimientos li { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0; border-bottom: 1px solid var(--borde); }
+.lista-movimientos li:last-child { border-bottom: none; }
+.movimiento-icono { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--texto-2); }
+.movimiento-texto { flex: 1; min-width: 0; font-size: 0.9rem; }
+.movimiento-puntos { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ok); }
+.movimiento-puntos.negativo { color: var(--texto-2); }
+
+.filtros-texto { flex: 1; min-width: 220px; margin: 0; }
+.acciones-fila { white-space: nowrap; }
+.acciones-fila .btn + .btn { margin-left: 0.4rem; }
+.notificacion-icono.tipo-MedallaGanada, .notificacion-icono.tipo-DesafioCumplido { color: var(--aviso); }

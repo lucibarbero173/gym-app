@@ -129,6 +129,21 @@ Decisiones de implementación (Fase 4):
 - Premios o descuentos configurables por el administrador.
 - El ranking se puede desactivar para quien no quiera aparecer.
 
+Decisiones de implementación (Fase 7):
+- **Puntos:** libro de movimientos (`MovimientoPuntos`) con una `Clave` única por socio, así que procesar dos veces no duplica. +`Gamificacion:PuntosAsistencia` (10) por día distinto con asistencia, +`PuntosEntrenamiento` (5) por sesión registrada **en un día con asistencia**, más los puntos de cada medalla y desafío. Los puntos **no vencen**. Un canje resta; si se cancela, se devuelven.
+- **Proceso** (`IGamificacionService.ProcesarSocioAsync`): corre después de cada ingreso (también el manual), de registrar una sesión, de alcanzar una meta de peso, al abrir los logros del socio, en el proceso diario de alertas y al crear o editar un desafío. Si falla, no rompe la operación principal.
+- **Racha:** semanas seguidas (lunes a domingo) cumpliendo la meta de días: la del objetivo activo del socio o `DiasSemanaRacha` (2). La semana en curso suma si ya se cumplió y no corta la racha si todavía no.
+- **Medallas** editables por el admin (el tipo no cambia; no puede haber dos con el mismo tipo y umbral): días en un mes (se gana una vez por mes), semanas de racha, visitas totales, metas de peso alcanzadas y meses de antigüedad. Arrancan 9 sembradas. Al socio se le avisa solo de las ganadas en los últimos 7 días.
+- **Ranking mensual:** puntos del mes sin contar canjes. Aparecen por defecto los socios activos; el socio se puede ocultar (`Socio.OcultarEnRanking`). Los empates comparten puesto. El socio ve "Nombre A." de los primeros `TamanioRanking` (10) más su propia fila; el admin ve todos con nombre completo.
+- **Desafíos individuales:** visitas o entrenamientos en un rango de fechas (hasta 366 días, meta ≤ días), con puntos de premio. Si alguien ya lo cumplió solo se puede cambiar nombre, descripción, extender el fin o desactivarlo.
+- **Premios:** canje por puntos, con stock opcional. El canje se hace en una transacción con bloqueo del socio (saldo y stock), queda Pendiente y avisa a los admins; el socio lo puede cancelar mientras está pendiente; el admin lo entrega o lo cancela con motivo. Todo queda en el Historial.
+- El profe ve los logros de sus alumnos (sin el saldo de puntos); el admin, en la ficha del socio.
+
+## Datos de desarrollo y pruebas
+- `dotnet run -- --reset-db` (solo Development) borra la base, migra y carga el seed base. `dotnet run -- --demo` la borra y carga datos de demo realistas (`DemoSeeder`: profes, ~70 socios con casos de prueba, cuotas, pagos, asistencias, rutinas, gastos de 12 meses, gamificación). Todos con la contraseña `SeedDev:Password`.
+- Las pruebas automáticas corren contra una base aparte (`gymapp_pruebas`), nunca contra la de desarrollo.
+- `Seguridad:IntentosAuthPorMinuto` (20) es el límite de intentos de login por minuto; las pruebas lo suben.
+
 ### Alertas automáticas
 Un `BackgroundService` que corre una vez por día y genera notificaciones internas (el envío por email o WhatsApp queda para más adelante):
 - Cuota por vencer y recordatorio de pago

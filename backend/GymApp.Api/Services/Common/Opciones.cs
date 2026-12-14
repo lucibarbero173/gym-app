@@ -136,3 +136,21 @@ public class NegocioOptions
     public int DiasSocioNuevo { get; set; } = 60;
     public int PuntosNuevoPocaAsistencia { get; set; } = 10;
 }
+
+/// <summary>Puntos, rachas y ranking (Fase 7).</summary>
+public class GamificacionOptions
+{
+    public const string Seccion = "Gamificacion";
+
+    /// <summary>Por cada día que vino al gimnasio.</summary>
+    public int PuntosAsistencia { get; set; } = 10;
+
+    /// <summary>Por registrar el entrenamiento de su rutina un día que vino (uno por día).</summary>
+    public int PuntosEntrenamiento { get; set; } = 5;
+
+    /// <summary>Días por semana para sumar a la racha si el socio no fijó su propia meta.</summary>
+    public int DiasSemanaRacha { get; set; } = 2;
+
+    /// <summary>Cuántos se muestran en el ranking mensual.</summary>
+    public int TamanioRanking { get; set; } = 10;
+}

@@ -12,7 +12,12 @@ public enum TipoNotificacion
     AptoAprobado,
     AptoRechazado,
     /// <summary>Resumen diario para la administración (agrupa varios socios).</summary>
-    Resumen
+    Resumen,
+    MedallaGanada,
+    DesafioCumplido,
+    CanjePedido,
+    CanjeEntregado,
+    CanjeCancelado
 }
 
 /// <summary>Aviso interno para un usuario (socio, profesor o administrador). Se ve en la campanita.</summary>

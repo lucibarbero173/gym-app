@@ -7,6 +7,7 @@ import { fecha, fechaHora, kg, textoObjetivo, tonoEstadoRutina, tonoEstadoSocio 
 import { useCarga } from '../../utils/useCarga'
 import { SesionesLista } from '../entrenamiento/SesionesLista'
 import { FotosAlumno } from './FotosAlumno'
+import { TarjetaLogros } from '../../components/TarjetaLogros'
 
 /** Ficha del alumno para el profesor: sin datos sensibles. */
 export function AlumnoFicha() {
@@ -64,6 +65,8 @@ export function AlumnoFicha() {
             ))}
           </ul>
         </Tarjeta>
+
+        <TarjetaLogros socioId={a.id} comoProfesor />
 
         <Tarjeta titulo="Contacto">
           <dl className="datos">

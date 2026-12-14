@@ -11,7 +11,8 @@ namespace GymApp.Api.Data;
 /// </summary>
 public static class DbSeeder
 {
-    public static async Task SeedAsync(IServiceProvider services)
+    /// <param name="demo">Carga los datos de demo (<see cref="DemoSeeder"/>) en vez de los usuarios de prueba.</param>
+    public static async Task SeedAsync(IServiceProvider services, bool demo = false)
     {
         using var scope = services.CreateScope();
         var sp = scope.ServiceProvider;
@@ -46,6 +47,12 @@ public static class DbSeeder
         if (string.IsNullOrWhiteSpace(devPassword))
         {
             logger.LogInformation("SeedDev:Password no configurado: no se crean usuarios de prueba.");
+            return;
+        }
+
+        if (demo)
+        {
+            await DemoSeeder.SeedAsync(sp, devPassword, logger);
             return;
         }
 
@@ -117,7 +124,7 @@ public static class DbSeeder
     }
 
     /// <summary>Biblioteca inicial con ejercicios comunes (sin videos: los carga el gimnasio).</summary>
-    private static async Task SembrarEjerciciosAsync(AppDbContext db)
+    internal static async Task SembrarEjerciciosAsync(AppDbContext db)
     {
         if (await db.Ejercicios.AnyAsync()) return;
         (string Nombre, GrupoMuscular Grupo)[] ejercicios =

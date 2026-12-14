@@ -41,6 +41,9 @@ public class Socio
     /// <summary>Desde qué día está en riesgo alto de abandono (lo mantiene el proceso diario de alertas). Null si no lo está.</summary>
     public DateOnly? RiesgoAltoDesde { get; set; }
 
+    /// <summary>Si es true, no aparece en el ranking mensual (por defecto aparece).</summary>
+    public bool OcultarEnRanking { get; set; }
+
     public List<Membresia> Membresias { get; set; } = [];
 }
 

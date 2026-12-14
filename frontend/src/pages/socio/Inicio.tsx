@@ -12,6 +12,7 @@ import { Link } from 'react-router'
 import { miEvolucionApi } from '../../api/evolucion'
 import { EsteMes } from './EsteMes'
 import { TarjetaObjetivos } from './TarjetaObjetivos'
+import { TarjetaPuntos } from './TarjetaPuntos'
 
 export function SocioInicio() {
   const { usuario } = useAuth()
@@ -44,6 +45,7 @@ export function SocioInicio() {
       <HoyTeToca />
       <Alerta>{dashboard.error}</Alerta>
       {d && <EsteMes d={d} />}
+      <TarjetaPuntos />
       <Alerta>{error}</Alerta>
       {cargando && <Cargando />}
       {!cargando && datos && (
