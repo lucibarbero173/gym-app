@@ -1,0 +1,101 @@
+const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '') + '/api'
+const CLAVE_SESION = 'gymapp.sesion'
+
+/** Error de la API con el mensaje listo para mostrar al usuario. */
+export class ApiError extends Error {
+  status: number
+  errores?: Record<string, string[]>
+  constructor(status: number, mensaje: string, errores?: Record<string, string[]>) {
+    super(mensaje)
+    this.status = status
+    this.errores = errores
+  }
+}
+
+let alExpirarSesion: (() => void) | null = null
+/** Lo registra AuthContext para cerrar la sesión si la API responde 401. */
+export function onSesionExpirada(fn: () => void) {
+  alExpirarSesion = fn
+}
+
+export function leerToken(): string | null {
+  try {
+    const raw = localStorage.getItem(CLAVE_SESION)
+    return raw ? (JSON.parse(raw).token as string) : null
+  } catch {
+    return null
+  }
+}
+
+export const claveSesion = CLAVE_SESION
+
+type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+async function request<T>(metodo: Metodo, ruta: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = leerToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let resp: Response
+  try {
+    resp = await fetch(BASE_URL + ruta, {
+      method: metodo,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el servidor. Revisá tu conexión.')
+  }
+
+  if (resp.status === 401 && token) {
+    alExpirarSesion?.()
+    throw new ApiError(401, 'Tu sesión venció. Volvé a ingresar.')
+  }
+
+  if (!resp.ok) throw await aError(resp)
+  if (resp.status === 204) return undefined as T
+  return (await resp.json()) as T
+}
+
+async function aError(resp: Response): Promise<ApiError> {
+  let data: { title?: string; errors?: Record<string, string[]> } | null = null
+  try {
+    data = await resp.json()
+  } catch {
+    /* sin cuerpo */
+  }
+
+  if (data?.errors) {
+    // Errores de validación: se muestran los mensajes de cada campo.
+    const mensajes = Object.values(data.errors).flat()
+    return new ApiError(resp.status, mensajes.join(' ') || 'Revisá los datos ingresados.', data.errors)
+  }
+
+  const porDefecto: Record<number, string> = {
+    400: 'Revisá los datos ingresados.',
+    403: 'No tenés permiso para hacer esto.',
+    404: 'No se encontró lo que buscabas.',
+    429: 'Demasiados intentos. Esperá un minuto y probá de nuevo.',
+    500: 'Ocurrió un error en el servidor.',
+  }
+  const titulo = data?.title && !/^(Forbidden|Not Found|Unauthorized|Too Many Requests)$/.test(data.title) ? data.title : undefined
+  return new ApiError(resp.status, titulo ?? porDefecto[resp.status] ?? 'Ocurrió un error.')
+}
+
+export const api = {
+  get: <T>(ruta: string) => request<T>('GET', ruta),
+  post: <T>(ruta: string, body?: unknown) => request<T>('POST', ruta, body ?? {}),
+  put: <T>(ruta: string, body: unknown) => request<T>('PUT', ruta, body),
+  patch: <T>(ruta: string, body?: unknown) => request<T>('PATCH', ruta, body ?? {}),
+}
+
+/** Arma un query string ignorando valores vacíos. */
+export function qs(params: Record<string, string | number | boolean | null | undefined>): string {
+  const p = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') p.set(k, String(v))
+  }
+  const s = p.toString()
+  return s ? `?${s}` : ''
+}

@@ -1,6 +1,26 @@
-@GymApp.Api_HostAddress = http://localhost:5141
+@api = http://localhost:5141
 
-GET {{GymApp.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login (copiá el token de la respuesta en @token)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "socio@gym.local", "password": "CAMBIAR" }
 
 ###
+@token = PEGAR_TOKEN
+
+### Mis datos
+GET {{api}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Mis membresías (socio)
+GET {{api}}/api/mi/membresias
+Authorization: Bearer {{token}}
+
+### Listado de socios (admin)
+GET {{api}}/api/socios?busqueda=prueba
+Authorization: Bearer {{token}}
+
+### Cuotas por vencer (admin)
+GET {{api}}/api/membresias?situacion=PorVencer
+Authorization: Bearer {{token}}

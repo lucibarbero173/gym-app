@@ -1,23 +1,142 @@
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using GymApp.Api.Data;
+using GymApp.Api.Models;
+using GymApp.Api.Services;
+using GymApp.Api.Services.Common;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
 var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
 
-// Add services to the container.
+// ---------- Opciones ----------
+builder.Services.Configure<JwtOptions>(config.GetSection(JwtOptions.Seccion));
+builder.Services.Configure<EmailOptions>(config.GetSection(EmailOptions.Seccion));
+builder.Services.Configure<FrontendOptions>(config.GetSection(FrontendOptions.Seccion));
+builder.Services.Configure<GimnasioOptions>(config.GetSection(GimnasioOptions.Seccion));
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+var jwt = config.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
+if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
+    throw new InvalidOperationException(
+        "Falta 'Jwt:Key' (mínimo 32 caracteres). Configurala con: dotnet user-secrets set \"Jwt:Key\" \"<clave larga y aleatoria>\"");
+
+var urlFront = config[$"{FrontendOptions.Seccion}:Url"] ?? new FrontendOptions().Url;
+
+// ---------- Base de datos ----------
+var connectionString = config.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("Falta 'ConnectionStrings:Default' en user-secrets.");
+builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
+
+// ---------- Identity ----------
+builder.Services
+    .AddIdentityCore<ApplicationUser>(o =>
+    {
+        o.User.RequireUniqueEmail = true;
+        o.Password.RequiredLength = 8;
+        o.Password.RequireDigit = true;
+        o.Password.RequireLowercase = true;
+        o.Password.RequireUppercase = false;
+        o.Password.RequireNonAlphanumeric = false;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+        o.SignIn.RequireConfirmedEmail = false; // se puede entrar sin confirmar; los avisos solo van a emails confirmados
+    })
+    .AddRoles<IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<IdentityErrorDescriberEs>();
+
+// ---------- Autenticación JWT ----------
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = "name",
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
+
+// ---------- Límite de intentos en endpoints públicos de auth ----------
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "desconocido",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+});
+
+// ---------- CORS ----------
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins(urlFront.TrimEnd('/'))
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+// ---------- Services ----------
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IReloj, Reloj>();
+builder.Services.AddScoped<IUsuarioActual, UsuarioActual>();
+builder.Services.AddScoped<IHistorialService, HistorialService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IEmailCuentaService, EmailCuentaService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ISocioService, SocioService>();
+builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<IMembresiaService, MembresiaService>();
+builder.Services.AddScoped<IPagoService, PagoService>();
+builder.Services.AddScoped<IResumenService, ResumenService>();
+builder.Services.AddScoped<IMiCuentaService, MiCuentaService>();
+
+if (string.IsNullOrWhiteSpace(config[$"{EmailOptions.Seccion}:Usuario"]))
+    builder.Services.AddScoped<IEmailService, LogEmailService>();
+else
+    builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+
+// ---------- API ----------
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
-
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
+
+await DbSeeder.SeedAsync(app.Services);
 
 app.Run();

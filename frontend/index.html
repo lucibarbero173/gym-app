@@ -1,10 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="theme-color" content="#0F0606" />
+    <title>Lua.Dev_ Fitness</title>
+    <script>
+      // Aplica el tema guardado antes de pintar, para que no parpadee.
+      ;(function () {
+        try {
+          var t = localStorage.getItem('gymapp.tema')
+          if (t !== 'claro' && t !== 'oscuro') t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'
+          document.documentElement.dataset.tema = t
+        } catch (e) {
+          document.documentElement.dataset.tema = 'oscuro'
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

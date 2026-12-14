@@ -1,0 +1,81 @@
+import { miApi } from '../../api/mi'
+import type { Membresia } from '../../api/tipos'
+import { useAuth } from '../../auth/useAuth'
+import { Alerta, Badge, Cargando, PageHeader, Tarjeta } from '../../components/ui'
+import { diasTexto, fecha, pesos, textoSituacion, tonoSituacion } from '../../utils/formato'
+import { useCarga } from '../../utils/useCarga'
+import { AvisoEmail } from './AvisoEmail'
+
+export function SocioInicio() {
+  const { usuario } = useAuth()
+  const { datos, error, cargando } = useCarga(() => miApi.membresias(), [])
+
+  const activas = (datos ?? []).filter((m) => m.estado === 'Activa')
+  // Cuota actual: la que está en curso; si no hay, la última vencida.
+  const actual =
+    activas.find((m) => m.situacion === 'Vigente' || m.situacion === 'PorVencer') ??
+    [...activas].sort((a, b) => b.fechaVencimiento.localeCompare(a.fechaVencimiento)).find((m) => m.situacion === 'Vencida') ??
+    null
+  const proximas = activas.filter((m) => m.situacion === 'Futura')
+  const deudaTotal = activas.filter((m) => m.situacion !== 'Futura').reduce((t, m) => t + m.saldo, 0)
+
+  return (
+    <>
+      <PageHeader titulo={<>Hola, <span className="acento">{usuario?.nombre.split(' ')[0]}</span></>} subtitulo="Este es el estado de tu cuota" />
+      <AvisoEmail />
+      <Alerta>{error}</Alerta>
+      {cargando && <Cargando />}
+      {!cargando && datos && (
+        <>
+          {actual ? <CuotaActual m={actual} /> : <Tarjeta titulo="Mi cuota"><p>No tenés un plan activo. Acercate a recepción para asignarte uno.</p></Tarjeta>}
+          {deudaTotal > 0 && (
+            <Alerta tipo="error">
+              Tenés un saldo pendiente de <strong>{pesos(deudaTotal)}</strong>.
+            </Alerta>
+          )}
+          {proximas.map((m) => (
+            <Tarjeta key={m.id} titulo="Próximo período">
+              <p>
+                <strong>{m.planNombre}</strong> del {fecha(m.fechaInicio)} al {fecha(m.fechaVencimiento)}
+              </p>
+              <p>{m.saldo > 0 ? <span className="texto-error">Falta pagar {pesos(m.saldo)}</span> : <span className="texto-ok">Pagado ✓</span>}</p>
+            </Tarjeta>
+          ))}
+        </>
+      )}
+    </>
+  )
+}
+
+function CuotaActual({ m }: { m: Membresia }) {
+  const urgente = m.situacion === 'Vencida' || m.situacion === 'PorVencer'
+  return (
+    <section className={`tarjeta tarjeta-cuota ${urgente ? `tarjeta-${m.situacion === 'Vencida' ? 'error' : 'aviso'}` : ''}`}>
+      <div className="tarjeta-cabecera">
+        <h2>Mi cuota</h2>
+        <Badge tono={tonoSituacion[m.situacion]}>{textoSituacion[m.situacion]}</Badge>
+      </div>
+      <p className="cuota-plan">{m.planNombre}</p>
+      <p className="cuota-dias">{diasTexto(m.diasRestantes)}</p>
+      <dl className="datos">
+        <div className="dato">
+          <dt>Vencimiento</dt>
+          <dd>{fecha(m.fechaVencimiento)}</dd>
+        </div>
+        <div className="dato">
+          <dt>Accesos</dt>
+          <dd>{m.cantidadAccesos ?? 'Ilimitados'}</dd>
+        </div>
+        <div className="dato">
+          <dt>Precio</dt>
+          <dd>{pesos(m.precio)}</dd>
+        </div>
+        <div className="dato">
+          <dt>Saldo</dt>
+          <dd className={m.saldo > 0 ? 'texto-error' : 'texto-ok'}>{m.saldo > 0 ? pesos(m.saldo) : 'Pagada ✓'}</dd>
+        </div>
+      </dl>
+      {m.pendienteDeConfirmar > 0 && <p className="texto-suave">Hay {pesos(m.pendienteDeConfirmar)} pendientes de confirmar por el gimnasio.</p>}
+    </section>
+  )
+}

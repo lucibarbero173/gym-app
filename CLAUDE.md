@@ -1,0 +1,153 @@
+# Gym App — Sistema de gestión para gimnasio
+
+Aplicación web para administrar un gimnasio, con tres vistas según el rol: **Administración**, **Profesor** y **Socio**.
+
+## Stack
+
+- **Backend:** ASP.NET Core Web API (.NET 10, C#) en `backend/GymApp.Api`
+- **Base de datos:** PostgreSQL local, con Entity Framework Core + Npgsql. La connection string está en user-secrets como `ConnectionStrings:Default`. Nunca la escribas en `appsettings.json` ni en el código.
+- **Frontend:** React + Vite + TypeScript en `frontend/`
+- **Auth:** ASP.NET Core Identity + JWT, con los roles `Administrador`, `Profesor` y `Socio`
+
+## Arquitectura del backend (respetar siempre)
+
+```
+backend/GymApp.Api/
+├── Controllers/   Solo reciben el pedido HTTP, validan permisos con [Authorize(Roles=...)] y llaman al service. Sin lógica de negocio.
+├── Data/          AppDbContext, configuraciones de entidades (IEntityTypeConfiguration) y seed de datos.
+├── DTOs/          Records de entrada y salida. Nunca exponer entidades directamente en la API.
+├── Models/        Entidades de EF Core.
+└── Services/      Interfaz + implementación con toda la lógica de negocio. Se registran en Program.cs.
+```
+
+Convenciones:
+- Los nombres del dominio van en español (Socio, Membresia, Pago, Asistencia, Rutina...) y los técnicos en inglés (Controller, Service, Dto).
+- Todo async/await.
+- Validar la entrada de los DTOs y devolver errores claros: 400 si el dato está mal, 404 si no existe, 403 si no tiene permiso.
+- Cada cambio en el modelo lleva su migración de EF con un nombre descriptivo.
+- Las fechas se guardan en UTC. Los días calendario sin hora (nacimiento, inicio y vencimiento de membresías) son `DateOnly`; "hoy" se calcula con `IReloj` en la zona del gimnasio (`Gimnasio:ZonaHoraria`).
+- Los errores de negocio se lanzan desde los services con `ReglaNegocioException` (400), `NoEncontradoException` (404) o `SinPermisoException` (403); `ApiExceptionHandler` los convierte en ProblemDetails.
+- El usuario autenticado se obtiene con `IUsuarioActual`. Los endpoints del socio (`/api/mi/...`) nunca reciben ids: el socio sale del JWT.
+- Los borrados son lógicos (estado o `Activo = false`), salvo que se indique otra cosa.
+- Todo cambio de plan, pago o estado de un socio queda registrado en el Historial.
+
+## Frontend
+
+- React Router con un layout distinto por rol: `/admin`, `/profesor`, `/socio`. Las rutas se protegen según el rol que viene en el JWT.
+- Llamadas a la API centralizadas en `src/api/`, con la URL base tomada de una variable de entorno (`VITE_API_URL`).
+- Diseño responsive: los socios lo van a usar desde el celular.
+- Gráficos con Recharts.
+
+## Roles y permisos
+
+| Rol | Puede |
+|---|---|
+| Administrador | Gestionar socios, profesores, planes, membresías, cuotas, pagos, gastos, equipamiento y reportes. Ve el dashboard de negocio (Gym Intelligence). |
+| Profesor | Consultar sus alumnos, crear y editar rutinas, ver horarios y asistencias, usar el asistente de IA. |
+| Socio | Ver y editar sus datos personales, su cuota y vencimientos, sus asistencias, sus rutinas, su evolución y sus logros. Solo ve **sus propios datos**. |
+
+## Módulos
+
+### Socios
+Nombre, Apellido, Teléfono, DNI (único), Fecha de nacimiento, Email (único, se usa para el login), Contraseña (la maneja Identity, siempre hasheada), Estado (Activo / Inactivo / Suspendido), Contacto de emergencia (nombre, teléfono y vínculo) y Fecha de inscripción.
+
+### Cuenta y emails
+- El email del socio se verifica con un link (Identity `EmailConfirmed`). El login **no** exige email confirmado; los avisos por email solo se envían a emails confirmados. Si el admin cambia el email, vuelve a quedar sin confirmar.
+- "Olvidé mi contraseña" por email. Restablecer la contraseña con el link también confirma el email.
+- Envío por `IEmailService`: SMTP de Gmail con contraseña de aplicación (`Email:Usuario` y `Email:Password` en user-secrets). Si `Email:Usuario` está vacío, los emails se escriben en el log (`LogEmailService`). Para volumen alto, cambiar la implementación por un proveedor transaccional.
+- Seed: roles + admin inicial (`SeedAdmin:Email` / `SeedAdmin:Password`). Solo en Development y si existe `SeedDev:Password`: `profesor@gym.local`, `socio@gym.local` y planes de prueba.
+
+### Planes y membresías
+- **Plan:** nombre, precio, duración en días y cantidad de accesos (o ilimitado).
+- **Membresía:** socio, plan, fecha de inicio, fecha de vencimiento, precio (copiado del plan, editable para descuentos) y estado (Activa / Cancelada). La situación de la cuota (Vigente, Por vencer, Vencida, Futura) y el saldo se calculan, no se guardan. Una renovación es una membresía nueva que empieza el día siguiente al vencimiento anterior.
+
+### Pagos
+Importe, fecha, medio de pago (efectivo, transferencia, tarjeta, Mercado Pago) y estado (pendiente, pagado, anulado). Cada pago va asociado a una membresía.
+
+### Asistencias y control de acceso
+- Ingreso con QR: cada socio tiene en su app un **QR dinámico** (un token que cambia cada pocos segundos, para que no sirva una captura de pantalla). En recepción se escanea con una tablet o una webcam. Como alternativa, ingreso por DNI en un kiosco.
+- Al ingresar, el sistema valida automáticamente la membresía. Bloquea el acceso si hay deuda, si la membresía está vencida, si el socio está suspendido o si el apto físico está vencido, y muestra el motivo.
+- Registra la hora de entrada y la de salida, y guarda el historial de visitas.
+- Muestra en tiempo real cuántas personas hay adentro (SignalR) y los horarios más concurridos.
+
+### Aptitud física
+Certificado médico de aptitud física (archivo) con su fecha de vencimiento.
+
+### Rutinas
+- Rutina: profesor asignado, socio, objetivo, fechas y días de la semana.
+- Por cada ejercicio: series, repeticiones, peso sugerido, descanso y link a un video demostrativo.
+- El socio registra los pesos que usó en cada sesión y se arma su historial de entrenamiento.
+- Aviso para subir la carga: si el socio completa todas las series y repeticiones con el mismo peso durante N sesiones seguidas, se le sugiere aumentar.
+
+### Evolución del socio
+- Peso corporal y medidas (cintura, cadera, pecho, brazos, piernas), con fecha.
+- Fotos de progreso **privadas**: se guardan fuera de `wwwroot` y solo se sirven por un endpoint autorizado al propio socio.
+- Comparación mensual y gráficos de evolución.
+
+### Dashboard del socio
+Días entrenados en el mes, calorías estimadas (fórmula MET según la duración; mostrarlo siempre como *estimación*), progreso físico, próximo vencimiento de la cuota y objetivos alcanzados.
+
+### Gamificación
+- Puntos por asistencia, rachas de entrenamiento, medallas o insignias por objetivos (por ejemplo, 12 asistencias en el mes) y ranking mensual.
+- Desafíos grupales.
+- Premios o descuentos configurables por el administrador.
+- El ranking se puede desactivar para quien no quiera aparecer.
+
+### Alertas automáticas
+Un `BackgroundService` que corre una vez por día y genera notificaciones internas (el envío por email o WhatsApp queda para más adelante):
+- Cuota por vencer y recordatorio de pago
+- Socios que llevan muchos días sin venir
+- Certificados de aptitud física por vencer
+- Cumpleaños de socios
+- Mantenimiento preventivo de máquinas
+
+### Predicción de abandono
+Un puntaje de riesgo calculado con reglas (no hace falta machine learning). Por ejemplo:
+- La frecuencia semanal cayó más del 50% respecto del promedio de los 2 meses anteriores
+- Más de 15 días sin ingresar
+- Cuotas vencidas
+- No renovó la membresía
+
+Si el puntaje supera un umbral, se genera una alerta para el administrador con los motivos.
+
+### Asistente de IA para profesores
+- Genera borradores de rutinas según el objetivo y la experiencia del alumno, sugiere variantes de ejercicios, organiza la semana, resume la evolución del alumno y detecta cuando no está progresando.
+- Usa la API de Claude **desde el backend**. La API key va en user-secrets y nunca llega al frontend.
+- Todo lo que genera es un **borrador**: el profesor lo revisa, lo edita y lo aprueba antes de que el socio lo vea.
+
+### Equipamiento
+Inventario de máquinas y elementos, registro de mantenimiento, reporte de máquinas rotas, fecha del último mantenimiento, alertas de mantenimiento preventivo e historial de reparaciones.
+
+### Gastos
+Registro de gastos del gimnasio (categoría, importe, fecha), para calcular la rentabilidad.
+
+### Historial
+Auditoría de cambios de plan, pagos, cambios de estado y actividad: qué cambió, quién lo hizo y cuándo.
+La tabla y `IHistorialService` existen desde la Fase 1 (se registra en el mismo `SaveChanges` que el cambio); la pantalla para consultarlo es de la Fase 5.
+
+### Gym Intelligence (dashboard del administrador)
+- Socios nuevos del mes, bajas y porcentaje de renovación
+- Ingresos, gastos y rentabilidad del mes, y proyección de ingresos
+- Socios activos e inactivos
+- Horarios de mayor concurrencia
+- Profesor con más alumnos
+- Porcentaje de socios que asisten con regularidad
+- Socios en riesgo de abandono
+
+## Privacidad
+
+Los certificados médicos, las fotos de progreso y las medidas corporales son datos sensibles (datos de salud). Solo los ve el propio socio, y el certificado también el administrador. Los profesores no ven las fotos, salvo que el socio lo autorice.
+
+## Plan de trabajo por fases
+
+Trabajar **una fase por vez**. Al terminar cada una: compila, corre la migración, se puede probar desde el front y se hace commit.
+
+1. **Base:** login con JWT, roles, seed de un administrador inicial, Socios (CRUD), Planes, Membresías, Pagos y cuotas. Layouts del front por rol.
+2. **Acceso:** asistencias, ingreso con QR dinámico y por DNI, validación y bloqueo, ocupación en tiempo real.
+3. **Entrenamiento:** profesores, horarios, rutinas, registro de pesos, videos, aviso para subir la carga.
+4. **Socio:** dashboard personal, evolución (peso, medidas, fotos privadas, gráficos), aptitud física.
+5. **Alertas e historial:** BackgroundService de alertas y auditoría.
+6. **Negocio:** gastos, Gym Intelligence, predicción de abandono.
+7. **Gamificación.**
+8. **IA para profesores.**
+9. **Equipamiento.**
