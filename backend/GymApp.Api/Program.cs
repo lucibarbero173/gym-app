@@ -20,6 +20,7 @@ builder.Services.Configure<EmailOptions>(config.GetSection(EmailOptions.Seccion)
 builder.Services.Configure<FrontendOptions>(config.GetSection(FrontendOptions.Seccion));
 builder.Services.Configure<GimnasioOptions>(config.GetSection(GimnasioOptions.Seccion));
 builder.Services.Configure<AlmacenamientoOptions>(config.GetSection(AlmacenamientoOptions.Seccion));
+builder.Services.Configure<AlertasOptions>(config.GetSection(AlertasOptions.Seccion));
 
 var jwt = config.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
 if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
@@ -130,6 +131,8 @@ builder.Services.AddScoped<IObjetivoService, ObjetivoService>();
 builder.Services.AddScoped<IEvolucionService, EvolucionService>();
 builder.Services.AddScoped<IAptitudService, AptitudService>();
 builder.Services.AddScoped<IDashboardSocioService, DashboardSocioService>();
+builder.Services.AddScoped<INotificacionService, NotificacionService>();
+builder.Services.AddScoped<IAlertasService, AlertasService>();
 builder.Services.AddSingleton<IAlmacenamientoArchivos, AlmacenamientoLocal>();
 builder.Services.AddSingleton<IProcesadorImagenes, ProcesadorImagenes>();
 builder.Services.AddSingleton<IQrTokenService, QrTokenService>();
@@ -137,6 +140,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddHostedService<CierreAsistenciasBackgroundService>();
+builder.Services.AddHostedService<AlertasBackgroundService>();
 
 if (string.IsNullOrWhiteSpace(config[$"{EmailOptions.Seccion}:Usuario"]))
     builder.Services.AddScoped<IEmailService, LogEmailService>();

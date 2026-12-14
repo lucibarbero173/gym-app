@@ -20,4 +20,15 @@ public static class CuotaCalculo
 
     /// <summary>Último día de vigencia de una membresía que empieza en <paramref name="inicio"/>.</summary>
     public static DateOnly Vencimiento(DateOnly inicio, int duracionDias) => inicio.AddDays(duracionDias - 1);
+
+    /// <summary>
+    /// Hasta cuándo se puede pagar una cuota sin que se bloquee el acceso: el día límite del mes en que empieza;
+    /// si empieza después de ese día, el mismo día de inicio.
+    /// </summary>
+    public static DateOnly LimitePago(DateOnly inicio, int diaLimite)
+    {
+        var dia = Math.Min(diaLimite, DateTime.DaysInMonth(inicio.Year, inicio.Month));
+        var limite = new DateOnly(inicio.Year, inicio.Month, dia);
+        return limite < inicio ? inicio : limite;
+    }
 }

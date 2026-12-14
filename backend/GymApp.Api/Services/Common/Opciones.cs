@@ -80,3 +80,26 @@ public class AlmacenamientoOptions
     /// <summary>Tamaño máximo de un archivo subido, en MB.</summary>
     public int MaximoMb { get; set; } = 10;
 }
+
+public class AlertasOptions
+{
+    public const string Seccion = "Alertas";
+
+    /// <summary>Hora (en la zona del gimnasio) a la que corre el proceso diario.</summary>
+    public TimeOnly Hora { get; set; } = new(8, 0);
+
+    /// <summary>Días antes del vencimiento de la cuota en que se avisa al socio (además del día anterior).</summary>
+    public int DiasAvisoCuota { get; set; } = 7;
+
+    /// <summary>Días antes del límite de pago en que se le recuerda al socio que tiene saldo (además del mismo día).</summary>
+    public int DiasAvisoPago { get; set; } = 3;
+
+    /// <summary>Días sin venir a partir de los cuales se avisa (al socio, a su profe y a la administración).</summary>
+    public int DiasSinVenir { get; set; } = 15;
+
+    /// <summary>Días antes del vencimiento del apto físico en que se avisa.</summary>
+    public int DiasAvisoApto { get; set; } = 15;
+
+    /// <summary>Las notificaciones leídas se borran después de estos días; las no leídas, al doble.</summary>
+    public int DiasRetencion { get; set; } = 90;
+}

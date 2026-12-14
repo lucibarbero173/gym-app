@@ -169,3 +169,44 @@ export function fechaCorta(iso: string): string {
   const [, m, d] = iso.split('-')
   return `${d}/${m}`
 }
+
+// ---------- Fase 5: historial ----------
+
+const nombresEntidad: Record<string, string> = {
+  Socio: 'Socio',
+  Membresia: 'Membresía',
+  Pago: 'Pago',
+  Plan: 'Plan',
+  Usuario: 'Sesión',
+  Asistencia: 'Asistencia',
+  CertificadoAptitud: 'Apto físico',
+  Dispositivo: 'Lector',
+  Profesor: 'Profesor',
+  Rutina: 'Rutina',
+}
+
+const nombresAccion: Record<string, string> = {
+  Alta: 'Alta',
+  Edicion: 'Edición',
+  EdicionPropia: 'Editó sus datos',
+  CambioEstado: 'Cambio de estado',
+  Baja: 'Baja',
+  Reactivacion: 'Reactivación',
+  Anulacion: 'Anulación',
+  Confirmacion: 'Confirmación',
+  Cancelacion: 'Cancelación',
+  IngresoManual: 'Ingreso manual',
+  Ingreso: 'Inicio de sesión',
+  AptoFisico: 'Apto físico',
+  CertificadoSubido: 'Subió certificado',
+  Rechazo: 'Rechazo',
+  Activacion: 'Activación',
+  Desactivacion: 'Desactivación',
+  Finalizacion: 'Finalización',
+  Descarte: 'Descarte',
+  Reasignacion: 'Reasignación',
+  RegenerarToken: 'Nuevo código',
+}
+
+export const textoEntidad = (e: string) => nombresEntidad[e] ?? e
+export const textoAccion = (a: string) => nombresAccion[a] ?? a.replace(/([a-z])([A-Z])/g, '$1 $2')

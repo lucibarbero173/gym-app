@@ -243,13 +243,7 @@ public class AccesoService(
         return new Evaluacion(dto, vigente?.Id);
     }
 
-    /// <summary>Día límite del mes de inicio; si la cuota empieza después de ese día, se paga el día que empieza.</summary>
-    private DateOnly FechaLimitePago(DateOnly inicio)
-    {
-        var dia = Math.Min(_op.DiaLimitePago, DateTime.DaysInMonth(inicio.Year, inicio.Month));
-        var limite = new DateOnly(inicio.Year, inicio.Month, dia);
-        return limite < inicio ? inicio : limite;
-    }
+    private DateOnly FechaLimitePago(DateOnly inicio) => CuotaCalculo.LimitePago(inicio, _op.DiaLimitePago);
 
     private static string Nombre(Socio s) => $"{s.Nombre} {s.Apellido}";
     private static string F(DateOnly d) => d.ToString("dd/MM/yyyy");

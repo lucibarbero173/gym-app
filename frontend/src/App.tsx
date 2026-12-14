@@ -42,6 +42,8 @@ const ProfesorInicio = perezoso(() => import('./pages/profesor/Inicio'), 'Profes
 const MiQr = perezoso(() => import('./pages/socio/MiQr'), 'MiQr')
 const MisAsistencias = perezoso(() => import('./pages/socio/MisAsistencias'), 'MisAsistencias')
 const Evolucion = perezoso(() => import('./pages/socio/Evolucion'), 'Evolucion')
+const Notificaciones = perezoso(() => import('./pages/Notificaciones'), 'Notificaciones')
+const Historial = perezoso(() => import('./pages/admin/Historial'), 'Historial')
 
 function Raiz() {
   const { usuario } = useAuth()
@@ -77,6 +79,8 @@ export default function App() {
               <Route path="ejercicios" element={<Ejercicios />} />
               <Route path="rutinas/:id" element={<RutinaEditor />} />
               <Route path="planes" element={<Planes />} />
+              <Route path="historial" element={<Historial />} />
+              <Route path="notificaciones" element={<Notificaciones />} />
               <Route path="cuenta" element={<MiCuenta />} />
             </Route>
           </Route>
@@ -90,6 +94,7 @@ export default function App() {
               <Route path="rutinas/:id" element={<RutinaEditor />} />
               <Route path="ejercicios" element={<Ejercicios />} />
               <Route path="horarios" element={<Horarios />} />
+              <Route path="notificaciones" element={<Notificaciones />} />
               <Route path="cuenta" element={<MiCuenta />} />
             </Route>
           </Route>
@@ -105,6 +110,7 @@ export default function App() {
               <Route path="evolucion" element={<Evolucion />} />
               <Route path="pagos" element={<MisPagos />} />
               <Route path="datos" element={<MisDatos />} />
+              <Route path="notificaciones" element={<Notificaciones />} />
             </Route>
           </Route>
 

@@ -447,6 +447,8 @@ export interface ResumenProfesor {
   sinVenir: { socioId: number; nombre: string; detalle: string | null }[]
   borradores: RutinaListado[]
   misHorarios: FranjaHorario[]
+  /** Desde cuántos días sin venir aparece en la lista (el mismo umbral que la alerta). */
+  diasSinVenir: number
 }
 
 export interface MiEjercicio {
@@ -580,4 +582,57 @@ export interface DashboardSocio {
   peso: { actual: number; fecha: FechaISO; diferencia: number | null; comparadoCon: FechaISO | null } | null
   apto: Apto
   objetivos: Objetivos
+}
+
+// ---------- Fase 5: notificaciones e historial ----------
+
+export type TipoNotificacion =
+  | 'CuotaPorVencer'
+  | 'RecordatorioPago'
+  | 'SinVenir'
+  | 'AptoPorVencer'
+  | 'Cumpleanios'
+  | 'SubirCarga'
+  | 'AptoParaRevisar'
+  | 'AptoAprobado'
+  | 'AptoRechazado'
+  | 'Resumen'
+
+export interface Notificacion {
+  id: number
+  tipo: TipoNotificacion
+  titulo: string
+  mensaje: string
+  link: string | null
+  fecha: string
+  leida: boolean
+}
+
+export interface ItemHistorial {
+  id: number
+  fecha: string
+  usuarioId: string | null
+  /** Quién lo hizo. Null = el sistema. */
+  usuario: string | null
+  socioId: number | null
+  socio: string | null
+  entidad: string
+  entidadId: string
+  accion: string
+  detalle: string
+}
+
+export interface FiltrosHistorial {
+  usuarios: { id: string; nombre: string; rol: string }[]
+  entidades: string[]
+}
+
+export interface EjecucionAlertas {
+  id: number
+  dia: string
+  inicio: string
+  fin: string | null
+  manual: boolean
+  generadas: number
+  error: string | null
 }

@@ -234,6 +234,40 @@ namespace GymApp.Api.Migrations
                     b.ToTable("Dispositivos", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.EjecucionAlertas", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Dia")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("Fin")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Generadas")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Inicio")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Manual")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Dia");
+
+                    b.ToTable("EjecucionesAlertas", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Ejercicio", b =>
                 {
                     b.Property<int>("Id")
@@ -538,6 +572,62 @@ namespace GymApp.Api.Migrations
                     b.HasIndex("SocioId", "FechaVencimiento");
 
                     b.ToTable("Membresias", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Notificacion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FechaLeida")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId");
+
+                    b.HasIndex("UsuarioId", "Clave")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId", "FechaLeida", "Fecha");
+
+                    b.ToTable("Notificaciones", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.ObjetivoSocio", b =>
@@ -1287,6 +1377,22 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Plan");
 
                     b.Navigation("Socio");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Notificacion", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Socio", null)
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("GymApp.Api.Models.ApplicationUser", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.ObjetivoSocio", b =>

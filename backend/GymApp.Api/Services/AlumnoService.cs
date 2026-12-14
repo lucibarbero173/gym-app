@@ -3,6 +3,7 @@ using GymApp.Api.DTOs;
 using GymApp.Api.Models;
 using GymApp.Api.Services.Common;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace GymApp.Api.Services;
 
@@ -22,10 +23,11 @@ public class AlumnoService(
     IProfesorService profesores,
     IEntrenamientoService entrenamiento,
     IUsuarioActual usuarioActual,
-    IReloj reloj) : IAlumnoService
+    IReloj reloj,
+    IOptions<AlertasOptions> alertas) : IAlumnoService
 {
-    /// <summary>Días sin venir a partir de los cuales el profesor ve al alumno en "hace mucho que no viene".</summary>
-    private const int DiasSinVenir = 10;
+    /// <summary>Días sin venir a partir de los cuales el profesor ve al alumno en "hace mucho que no viene" (el mismo umbral que la alerta).</summary>
+    private readonly int DiasSinVenir = alertas.Value.DiasSinVenir;
 
     private bool EsAdmin => usuarioActual.EsRol(Roles.Administrador);
 
@@ -178,7 +180,8 @@ public class AlumnoService(
             paraSubir,
             sinVenir,
             borradores,
-            profesor.Horarios.Select(h => new FranjaHorarioDto(profesorId, profesor.Nombre, h.Dia!.Value, h.Desde!.Value, h.Hasta!.Value, h.Actividad)).ToList());
+            profesor.Horarios.Select(h => new FranjaHorarioDto(profesorId, profesor.Nombre, h.Dia!.Value, h.Desde!.Value, h.Hasta!.Value, h.Actividad)).ToList(),
+            DiasSinVenir);
     }
 
     private static int? Edad(DateOnly? nacimiento, DateOnly hoy)

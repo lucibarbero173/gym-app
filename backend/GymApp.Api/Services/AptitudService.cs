@@ -35,6 +35,7 @@ public class AptitudService(
     ISocioService socios,
     IUsuarioActual usuarioActual,
     IHistorialService historial,
+    INotificacionService notificaciones,
     IAlmacenamientoArchivos almacenamiento,
     IProcesadorImagenes imagenes,
     IReloj reloj,
@@ -69,6 +70,15 @@ public class AptitudService(
 
         await GuardarOLimpiarAsync(clave);
         foreach (var a in anteriores) almacenamiento.Borrar(a.Archivo);
+
+        // Aviso a la administración para que lo revise (el que reemplazó ya no hace falta revisarlo).
+        foreach (var a in anteriores) await notificaciones.ResolverAsync(ClaveRevisar(a.Id));
+        var nombre = await db.Socios.Where(s => s.Id == socioId).Select(s => s.Nombre + " " + s.Apellido).FirstAsync();
+        var admins = await notificaciones.AdministradoresAsync();
+        await notificaciones.AgregarAsync(admins.Select(admin => new NuevaNotificacion(admin, TipoNotificacion.AptoParaRevisar,
+            "Certificado para revisar", $"{nombre} subió su apto físico (vence el {vencimiento:dd/MM/yyyy}).",
+            $"/admin/socios/{socioId}", ClaveRevisar(certificado.Id), socioId)).ToList());
+        await db.SaveChangesAsync();
         return await SituacionAsync(socioId);
     }
 
@@ -116,6 +126,8 @@ public class AptitudService(
         certificado.FechaRevision = reloj.AhoraUtc;
         certificado.RevisadoPorId = usuarioActual.IdRequerido;
         ActualizarVencimiento(certificado.Socio, vencimiento, "certificado aprobado");
+        await AvisarRevisionAsync(certificado, TipoNotificacion.AptoAprobado, "Aprobamos tu apto físico",
+            $"Ya quedó cargado: vence el {vencimiento:dd/MM/yyyy}.");
 
         await db.SaveChangesAsync();
         return await SituacionAsync(certificado.SocioId);
@@ -133,6 +145,8 @@ public class AptitudService(
         certificado.RevisadoPorId = usuarioActual.IdRequerido;
         historial.Registrar(nameof(CertificadoAptitud), certificado.Id, "Rechazo",
             $"Certificado de aptitud física rechazado: {certificado.MotivoRechazo}", certificado.SocioId);
+        await AvisarRevisionAsync(certificado, TipoNotificacion.AptoRechazado, "Tu apto físico no fue aprobado",
+            $"Motivo: {certificado.MotivoRechazo}. Subí uno nuevo desde Evolución.");
 
         await db.SaveChangesAsync();
         return await SituacionAsync(certificado.SocioId);
@@ -196,6 +210,16 @@ public class AptitudService(
         if (certificado.Estado != EstadoCertificado.Pendiente)
             throw new ReglaNegocioException("El certificado ya fue revisado.");
         return certificado;
+    }
+
+    private static string ClaveRevisar(int certificadoId) => $"AptoRevisar:{certificadoId}";
+
+    /// <summary>Avisa al socio el resultado y da por resuelto el aviso de revisión de los administradores.</summary>
+    private async Task AvisarRevisionAsync(CertificadoAptitud certificado, TipoNotificacion tipo, string titulo, string mensaje)
+    {
+        await notificaciones.AgregarAsync([new NuevaNotificacion(certificado.Socio.UsuarioId, tipo, titulo, mensaje,
+            "/socio/evolucion?tab=apto", $"AptoRevision:{certificado.Id}", certificado.SocioId)]);
+        await notificaciones.ResolverAsync(ClaveRevisar(certificado.Id));
     }
 
     /// <summary>El vencimiento del socio es el del certificado aprobado que vence más tarde.</summary>

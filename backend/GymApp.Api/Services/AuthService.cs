@@ -24,6 +24,7 @@ public class AuthService(
     SignInManager<ApplicationUser> signInManager,
     ITokenService tokenService,
     IEmailCuentaService emailCuenta,
+    IHistorialService historial,
     ILogger<AuthService> logger) : IAuthService
 {
     private const string CredencialesInvalidas = "Email o contraseña incorrectos.";
@@ -42,6 +43,13 @@ public class AuthService(
         var dto = await ArmarUsuarioDtoAsync(usuario);
         if (dto.Rol == Roles.Profesor && await db.Profesores.AnyAsync(p => p.UsuarioId == usuario.Id && !p.Activo))
             throw new ReglaNegocioException("Tu usuario de profesor está dado de baja. Consultá con la administración.");
+        // Actividad del personal: queda en el historial (los socios entran demasiado seguido para registrarlo).
+        if (dto.Rol is Roles.Administrador or Roles.Profesor)
+        {
+            historial.Registrar("Usuario", usuario.Id, "Ingreso", $"{(dto.Nombre == dto.Rol ? usuario.Email : dto.Nombre)} ({dto.Rol}) inició sesión.", usuarioId: usuario.Id);
+            await db.SaveChangesAsync();
+        }
+
         var (token, expira) = tokenService.Generar(dto.Id, dto.Email, dto.Nombre, dto.Rol, dto.SocioId);
         return new LoginResponse(token, expira, dto);
     }

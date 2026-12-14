@@ -80,7 +80,7 @@ export function ProfesorInicio() {
               )}
             </Tarjeta>
 
-            <Tarjeta titulo="Hace más de 10 días que no vienen">
+            <Tarjeta titulo={`Hace ${r.diasSinVenir} días o más que no vienen`}>
               {r.sinVenir.length === 0 ? (
                 <Vacio>Todos tus alumnos vinieron en los últimos días. 💪</Vacio>
               ) : (

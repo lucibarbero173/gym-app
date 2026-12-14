@@ -55,7 +55,8 @@ public record ResumenProfesorDto(
     IReadOnlyList<SugerenciaAlumnoDto> ParaSubirCarga,
     IReadOnlyList<AlumnoBreveDto> SinVenir,
     IReadOnlyList<RutinaListadoDto> Borradores,
-    IReadOnlyList<FranjaHorarioDto> MisHorarios);
+    IReadOnlyList<FranjaHorarioDto> MisHorarios,
+    int DiasSinVenir);
 
 public record AlumnoBreveDto(int SocioId, string Nombre, string? Detalle);
 

@@ -1,6 +1,7 @@
 import { Menu, X, type LucideIcon } from 'lucide-react'
 import { Suspense, useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { Campanita } from './Campanita'
 import { Logo } from './Logo'
 import { UserMenu, type ItemMenu } from './UserMenu'
 import { Cargando } from './ui'
@@ -72,6 +73,7 @@ export function Shell({
             <Logo />
           </span>
           <div className="barra-derecha">
+            <Campanita rutaTodas={`/${rutaPerfil.split('/')[1]}/notificaciones`} />
             <UserMenu rutaPerfil={rutaPerfil} extras={menuExtra} />
           </div>
         </header>

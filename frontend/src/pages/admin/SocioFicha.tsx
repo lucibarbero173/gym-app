@@ -19,6 +19,7 @@ import {
 } from '../../utils/formato'
 import { mensajeError, useCarga } from '../../utils/useCarga'
 import { TarjetaAcceso } from './TarjetaAcceso'
+import { TarjetaHistorial } from './TarjetaHistorial'
 import { TarjetaApto } from './TarjetaApto'
 import { TarjetaRutinas } from './TarjetaRutinas'
 import { AnularPagoModal, AsignarPlanModal, CambiarEstadoModal, RegistrarPagoModal } from './Modales'
@@ -236,6 +237,8 @@ export function SocioFicha() {
             </div>
           )}
         </Tarjeta>
+
+        <TarjetaHistorial socioId={id} />
       </div>
 
       {modal?.tipo === 'plan' && <AsignarPlanModal socioId={id} ultimaMembresia={ultima} onCerrar={() => setModal(null)} onListo={recargarCuotas} />}

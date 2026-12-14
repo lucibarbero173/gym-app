@@ -15,7 +15,7 @@ public interface IPlanService
     Task<PlanDto> CambiarActivoAsync(int id, bool activo);
 }
 
-public class PlanService(AppDbContext db) : IPlanService
+public class PlanService(AppDbContext db, IHistorialService historial) : IPlanService
 {
     public async Task<IReadOnlyList<PlanDto>> ListarAsync(bool incluirInactivos) =>
         await db.Planes.AsNoTracking()
@@ -41,6 +41,8 @@ public class PlanService(AppDbContext db) : IPlanService
         };
         db.Planes.Add(plan);
         await db.SaveChangesAsync();
+        historial.Registrar(nameof(Plan), plan.Id, "Alta", $"Alta del plan '{plan.Nombre}': {Describir(plan)}.");
+        await db.SaveChangesAsync();
         return ADto(plan);
     }
 
@@ -51,10 +53,13 @@ public class PlanService(AppDbContext db) : IPlanService
         await ValidarNombreAsync(nombre, id);
 
         // Las membresías ya creadas guardan su propio precio y fechas: editar el plan no las modifica.
+        var antes = $"'{plan.Nombre}': {Describir(plan)}";
         plan.Nombre = nombre;
         plan.Precio = request.Precio;
         plan.DuracionDias = request.DuracionDias;
         plan.CantidadAccesos = request.CantidadAccesos;
+        var despues = $"'{plan.Nombre}': {Describir(plan)}";
+        if (antes != despues) historial.Registrar(nameof(Plan), plan.Id, "Edicion", $"Plan {antes} → {despues}.");
         await db.SaveChangesAsync();
         return ADto(plan);
     }
@@ -62,7 +67,9 @@ public class PlanService(AppDbContext db) : IPlanService
     public async Task<PlanDto> CambiarActivoAsync(int id, bool activo)
     {
         var plan = await BuscarAsync(id);
+        if (plan.Activo == activo) return ADto(plan);
         plan.Activo = activo;
+        historial.Registrar(nameof(Plan), plan.Id, activo ? "Reactivacion" : "Baja", $"Plan '{plan.Nombre}' {(activo ? "reactivado" : "dado de baja")}.");
         await db.SaveChangesAsync();
         return ADto(plan);
     }
@@ -75,6 +82,10 @@ public class PlanService(AppDbContext db) : IPlanService
         if (await db.Planes.AnyAsync(p => p.Nombre.ToLower() == nombre.ToLower() && p.Id != idExcluido))
             throw new ReglaNegocioException($"Ya existe un plan llamado '{nombre}'.");
     }
+
+    private static string Describir(Plan p) =>
+        $"{p.Precio.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))}, {p.DuracionDias} días, " +
+        (p.CantidadAccesos is null ? "accesos ilimitados" : $"{p.CantidadAccesos} accesos");
 
     private static PlanDto ADto(Plan p) => new(p.Id, p.Nombre, p.Precio, p.DuracionDias, p.CantidadAccesos, p.Activo);
 }

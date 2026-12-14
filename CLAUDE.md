@@ -44,7 +44,7 @@ Convenciones:
 | Rol | Puede |
 |---|---|
 | Administrador | Gestionar socios, profesores, planes, membresías, cuotas, pagos, gastos, equipamiento y reportes. Ve el dashboard de negocio (Gym Intelligence). |
-| Profesor | Consultar sus alumnos, crear y editar rutinas, ver horarios y asistencias, usar el asistente de IA. |
+| Profesor | Consultar sus alumnos, crear y editar rutinas, ver horarios y asistencias |
 | Socio | Ver y editar sus datos personales, su cuota y vencimientos, sus asistencias, sus rutinas, su evolución y sus logros. Solo ve **sus propios datos**. |
 
 ## Módulos
@@ -137,6 +137,15 @@ Un `BackgroundService` que corre una vez por día y genera notificaciones intern
 - Cumpleaños de socios
 - Mantenimiento preventivo de máquinas
 
+Decisiones de implementación (Fase 5):
+- **Notificaciones internas** (`Notificacion`): por usuario, con una `Clave` única por usuario que evita duplicados (correr el proceso dos veces no repite avisos). Se ven en la campanita de la barra superior (cada 2 minutos y al cambiar de pantalla) y en `/{rol}/notificaciones`. Las leídas se borran a los `Alertas:DiasRetencion` (90) días; las demás, al doble.
+- **Proceso diario** (`AlertasBackgroundService` → `IAlertasService`): revisa cada 5 minutos y corre una vez por día pasada `Alertas:Hora` (8:00, zona del gimnasio); si el servidor estaba apagado, corre al arrancar. Cada corrida queda en `EjecucionAlertas`. El admin puede correrlo a mano desde Historial.
+- **Al socio:** cuota por vencer (a `DiasAvisoCuota` (7) días y el día anterior, si no tiene la renovación cargada), recordatorio de pago (a `DiasAvisoPago` (3) días del límite y el último día), `DiasSinVenir` (15) días sin venir con la cuota vigente, apto por vencer (a `DiasAvisoApto` (15) días y el día que vence) y feliz cumpleaños (los del 29/2 lo festejan el 28/2 en años no bisiestos).
+- **Al profesor:** alumno con su rutina activa que no viene hace 15 días, alumno para subir la carga (una vez por ejercicio y peso) y cumpleaños de sus alumnos (cualquier rutina suya). El umbral de "no vienen" de su inicio es el mismo `Alertas:DiasSinVenir`.
+- **Al administrador:** un **resumen por tipo y por día** (cuotas por vencer, deuda, sin venir, aptos por vencer, cumpleaños), con link a la lista filtrada (o a la ficha si es uno solo). Si se vuelve a correr en el día, el resumen se reescribe con los datos nuevos y vuelve a quedar sin leer.
+- **Por evento:** cuando el socio sube un apto, aviso a los admins; al aprobarlo o rechazarlo, aviso al socio (con el motivo) y el aviso de los admins se da por leído.
+- El mantenimiento preventivo de máquinas se suma con Equipamiento (Fase 9). Email y WhatsApp, más adelante.
+
 ### Predicción de abandono
 Un puntaje de riesgo calculado con reglas (no hace falta machine learning). Por ejemplo:
 - La frecuencia semanal cayó más del 50% respecto del promedio de los 2 meses anteriores
@@ -145,11 +154,6 @@ Un puntaje de riesgo calculado con reglas (no hace falta machine learning). Por 
 - No renovó la membresía
 
 Si el puntaje supera un umbral, se genera una alerta para el administrador con los motivos.
-
-### Asistente de IA para profesores
-- Genera borradores de rutinas según el objetivo y la experiencia del alumno, sugiere variantes de ejercicios, organiza la semana, resume la evolución del alumno y detecta cuando no está progresando.
-- Usa la API de Claude **desde el backend**. La API key va en user-secrets y nunca llega al frontend.
-- Todo lo que genera es un **borrador**: el profesor lo revisa, lo edita y lo aprueba antes de que el socio lo vea.
 
 ### Equipamiento
 Inventario de máquinas y elementos, registro de mantenimiento, reporte de máquinas rotas, fecha del último mantenimiento, alertas de mantenimiento preventivo e historial de reparaciones.
@@ -160,6 +164,10 @@ Registro de gastos del gimnasio (categoría, importe, fecha), para calcular la r
 ### Historial
 Auditoría de cambios de plan, pagos, cambios de estado y actividad: qué cambió, quién lo hizo y cuándo.
 La tabla y `IHistorialService` existen desde la Fase 1 (se registra en el mismo `SaveChanges` que el cambio); la pantalla para consultarlo es de la Fase 5.
+
+Decisiones de implementación (Fase 5):
+- Pantalla `/admin/historial` (solo admin): filtros por fechas (días locales), persona del personal, entidad, socio y texto del detalle (sin acentos ni mayúsculas), paginada. La ficha del socio muestra sus últimos cambios con link al historial filtrado.
+- Se registran también los inicios de sesión del **personal** (Administrador y Profesor), no los de los socios, y los cambios de planes (alta, edición con antes → después, baja y reactivación).
 
 ### Gym Intelligence (dashboard del administrador)
 - Socios nuevos del mes, bajas y porcentaje de renovación
@@ -185,5 +193,4 @@ Trabajar **una fase por vez**. Al terminar cada una: compila, corre la migració
 5. **Alertas e historial:** BackgroundService de alertas y auditoría.
 6. **Negocio:** gastos, Gym Intelligence, predicción de abandono.
 7. **Gamificación.**
-8. **IA para profesores.**
-9. **Equipamiento.**
+8. **Equipamiento.**
