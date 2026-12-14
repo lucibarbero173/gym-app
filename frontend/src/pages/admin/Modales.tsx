@@ -6,25 +6,7 @@ import { sociosApi } from '../../api/socios'
 import type { EstadoSocio, Membresia, MedioPago, Pago, Plan, SocioDetalle } from '../../api/tipos'
 import { Alerta, Campo, Modal } from '../../components/ui'
 import { estadosSocio, fecha, hoyISO, mediosPago, pesos, textoMedio } from '../../utils/formato'
-import { mensajeError } from '../../utils/useCarga'
-
-/** Hook chico para el envío de formularios de los modales. */
-function useEnvio() {
-  const [error, setError] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
-  async function ejecutar(fn: () => Promise<void>) {
-    setError(null)
-    setEnviando(true)
-    try {
-      await fn()
-    } catch (e) {
-      setError(mensajeError(e))
-    } finally {
-      setEnviando(false)
-    }
-  }
-  return { error, enviando, ejecutar }
-}
+import { useEnvio } from '../../utils/useEnvio'
 
 function sumarDias(iso: string, dias: number): string {
   const [a, m, d] = iso.split('-').map(Number)

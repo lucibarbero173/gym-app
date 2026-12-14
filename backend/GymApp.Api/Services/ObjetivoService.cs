@@ -40,6 +40,10 @@ public class ObjetivoService(AppDbContext db, IReloj reloj) : IObjetivoService
 
         var logros = objetivos
             .Where(o => o.Tipo == TipoObjetivo.PesoCorporal && o.FechaAlcanzado is not null)
+            // La misma meta alcanzada varias veces cuenta como un solo logro (la primera vez).
+            .GroupBy(o => o.Valor)
+            .Select(g => g.MinBy(o => o.FechaAlcanzado)!)
+            .OrderByDescending(o => o.FechaAlcanzado)
             .Select(o => new LogroDto($"Llegaste a tu meta de {o.Valor:0.#} kg", o.FechaAlcanzado!.Value))
             .ToList();
 

@@ -44,6 +44,8 @@ const MisAsistencias = perezoso(() => import('./pages/socio/MisAsistencias'), 'M
 const Evolucion = perezoso(() => import('./pages/socio/Evolucion'), 'Evolucion')
 const Notificaciones = perezoso(() => import('./pages/Notificaciones'), 'Notificaciones')
 const Historial = perezoso(() => import('./pages/admin/Historial'), 'Historial')
+const Gastos = perezoso(() => import('./pages/admin/Gastos'), 'Gastos')
+const Riesgo = perezoso(() => import('./pages/admin/Riesgo'), 'Riesgo')
 
 function Raiz() {
   const { usuario } = useAuth()
@@ -80,6 +82,8 @@ export default function App() {
               <Route path="rutinas/:id" element={<RutinaEditor />} />
               <Route path="planes" element={<Planes />} />
               <Route path="historial" element={<Historial />} />
+              <Route path="gastos" element={<Gastos />} />
+              <Route path="riesgo" element={<Riesgo />} />
               <Route path="notificaciones" element={<Notificaciones />} />
               <Route path="cuenta" element={<MiCuenta />} />
             </Route>

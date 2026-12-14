@@ -67,7 +67,11 @@ export function TarjetaApto({ socioId, onVencimiento }: { socioId: number; onVen
           <div className="fila-badges">
             <Badge tono={tonoApto[apto.situacion]}>{textoApto[apto.situacion]}</Badge>
             <span className="texto-suave">
-              {apto.vencimiento ? `Vence el ${fecha(apto.vencimiento)}. Vencido, bloquea el ingreso.` : 'Sin cargar: puede entrar, pero se le avisa.'}
+              {!apto.vencimiento
+                ? 'Sin cargar: puede entrar, pero se le avisa.'
+                : apto.situacion === 'Vencido'
+                  ? `Venció el ${fecha(apto.vencimiento)}: tiene el ingreso bloqueado.`
+                  : `Vence el ${fecha(apto.vencimiento)}. Cuando venza, se le bloquea el ingreso.`}
             </span>
           </div>
 

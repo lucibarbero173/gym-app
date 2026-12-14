@@ -28,6 +28,7 @@ public class AlertasService(
     AppDbContext db,
     INotificacionService notificaciones,
     IEntrenamientoService entrenamiento,
+    IRiesgoService riesgo,
     IReloj reloj,
     IOptions<AlertasOptions> alertas,
     IOptions<GimnasioOptions> gimnasio,
@@ -72,6 +73,7 @@ public class AlertasService(
             await AptosAsync(nuevas, admins, ct);
             await CumpleaniosAsync(nuevas, admins, ct);
             await SubirCargaAsync(nuevas);
+            await RiesgoAsync(nuevas, admins);
             // El mantenimiento preventivo de máquinas se suma con el módulo de Equipamiento (Fase 9).
 
             ejecucion.Generadas = await notificaciones.AgregarAsync(nuevas);
@@ -267,6 +269,21 @@ public class AlertasService(
         if (cumplen.Count > 0)
             Resumen(nuevas, admins, "Cumpleanios", "Cumpleaños de hoy",
                 $"Hoy cumplen años: {Nombres(cumplen.Select(c => c.Socio), 10)}.", LinkSocios(cumplen.Select(c => c.Socio)));
+    }
+
+    // ---------- Riesgo de abandono (solo administración) ----------
+
+    /// <summary>Avisa solo de los que pasaron hoy a riesgo alto (no repite a los que ya estaban).</summary>
+    private async Task RiesgoAsync(List<NuevaNotificacion> nuevas, IReadOnlyList<Guid> admins)
+    {
+        var nuevosEnRiesgo = await riesgo.ActualizarRiesgoAltoAsync();
+        if (nuevosEnRiesgo.Count == 0) return;
+        var detalle = string.Join("; ", nuevosEnRiesgo.Take(5).Select(r => $"{r.Nombre} ({r.Puntaje}): {string.Join(", ", r.Motivos)}"));
+        if (nuevosEnRiesgo.Count > 5) detalle += $" y {nuevosEnRiesgo.Count - 5} más";
+        var link = nuevosEnRiesgo.Count == 1 ? $"/admin/socios/{nuevosEnRiesgo[0].SocioId}" : "/admin/riesgo";
+        Resumen(nuevas, admins, "Riesgo",
+            nuevosEnRiesgo.Count == 1 ? "1 socio pasó a riesgo alto de abandono" : $"{nuevosEnRiesgo.Count} socios pasaron a riesgo alto de abandono",
+            detalle + ".", link);
     }
 
     // ---------- Subir la carga (profesores) ----------

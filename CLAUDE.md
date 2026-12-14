@@ -121,7 +121,7 @@ Días entrenados en el mes, calorías estimadas (fórmula MET según la duració
 Decisiones de implementación (Fase 4):
 - **Días entrenados:** días (en la zona del gimnasio) con una asistencia o una sesión de entrenamiento registrada. Se compara con el mes anterior hasta el mismo día.
 - **Calorías:** `Gimnasio:MetEntrenamiento` (5) × kg × horas de cada visita (entrada→salida, tope `HorasMaximasEstadia`; si la cerró el sistema cuenta `MinutosVisitaSinSalida`). Con el último peso cargado; si no hay, `PesoReferenciaKg` y se aclara.
-- **Objetivos** (`ObjetivoSocio`, uno activo por tipo): peso meta (bajar o subir según el peso al fijarla; requiere un peso cargado; se marca alcanzado al guardar una medición que llega) y días por semana (semanas de lunes a domingo, se calcula). Los alcanzados quedan como logros; las medallas son de la Fase 7.
+- **Objetivos** (`ObjetivoSocio`, uno activo por tipo): peso meta (bajar o subir según el peso al fijarla; requiere un peso cargado; se marca alcanzado al guardar una medición que llega) y días por semana (semanas de lunes a domingo, se calcula). Los alcanzados quedan como logros (la misma meta alcanzada varias veces cuenta una vez); las medallas son de la Fase 7.
 
 ### Gamificación
 - Puntos por asistencia, rachas de entrenamiento, medallas o insignias por objetivos (por ejemplo, 12 asistencias en el mes) y ranking mensual.
@@ -155,11 +155,20 @@ Un puntaje de riesgo calculado con reglas (no hace falta machine learning). Por 
 
 Si el puntaje supera un umbral, se genera una alerta para el administrador con los motivos.
 
+Decisiones de implementación (Fase 6):
+- `IRiesgoService`, se calcula al consultarlo (no se guarda). Evalúa a los socios activos con una cuota vigente o vencida hace menos de `Negocio:DiasParaBaja` días. Puntos (todo configurable en `Negocio`): más de 15 días sin venir +25 (más de 30: +35); visitas por semana de las últimas 4 semanas más de 50% por debajo de las 8 anteriores +30; cuota vencida sin renovar +25; deuda pasado el límite de pago +10; socio nuevo (menos de 60 días) que viene menos de una vez por semana +10. Tope 100; **alto** desde 50, **medio** desde 30. Siempre con sus motivos.
+- La alerta es **solo para el admin**: el proceso diario mantiene `Socio.RiesgoAltoDesde` y avisa en un resumen solo por los que pasaron a riesgo alto ese día.
+
 ### Equipamiento
 Inventario de máquinas y elementos, registro de mantenimiento, reporte de máquinas rotas, fecha del último mantenimiento, alertas de mantenimiento preventivo e historial de reparaciones.
 
 ### Gastos
 Registro de gastos del gimnasio (categoría, importe, fecha), para calcular la rentabilidad.
+
+Decisiones de implementación (Fase 6):
+- `CategoriaGasto` editable por el admin (arranca con Alquiler, Sueldos, Servicios, Mantenimiento, Equipamiento, Limpieza, Impuestos, Marketing y Otros). No se borran: se desactivan, y los gastos viejos las conservan.
+- `Gasto`: fecha (`DateOnly`), categoría, descripción, importe, medio de pago, proveedor, comprobante privado opcional (PDF o foto, como los aptos) y `EsFijo`. Anular pide motivo (borrado lógico). Todo queda en el Historial.
+- **Gastos fijos:** los marcados como fijos del mes anterior que todavía no se cargaron (misma categoría y descripción) se proponen en la pantalla de Gastos; el admin revisa fecha e importe y confirma. No se cargan solos.
 
 ### Historial
 Auditoría de cambios de plan, pagos, cambios de estado y actividad: qué cambió, quién lo hizo y cuándo.
@@ -194,3 +203,12 @@ Trabajar **una fase por vez**. Al terminar cada una: compila, corre la migració
 6. **Negocio:** gastos, Gym Intelligence, predicción de abandono.
 7. **Gamificación.**
 8. **Equipamiento.**
+Decisiones de implementación (Fase 6):
+- Reemplaza el dashboard del admin (`/admin`), con selector de mes. El mes en curso muestra además lo operativo de hoy y la proyección.
+- **Baja:** el socio que no renovó dentro de `Negocio:DiasParaBaja` (30) días del vencimiento (cuenta el día que se cumple el plazo) o que pasó a Inactivo (`Socio.FechaBaja`). Un socio cuenta una vez por mes.
+- **Renovación:** de las cuotas que vencieron en el mes, renovadas / (renovadas + no renovadas con el plazo cumplido); las que siguen en plazo se muestran aparte.
+- **Regularidad:** socios con cuota vigente con `Negocio:VisitasSemanalesRegular` (2) visitas o más por semana en las últimas 4 semanas (días distintos).
+- **Proyección** (solo el mes en curso): cobrado + lo que falta cobrar de las cuotas que empiezan en el mes + las cuotas que vencen antes de fin de mes sin renovación cargada × la tasa de renovación de los últimos 3 meses × el precio de su plan.
+- **Activos** = con una cuota vigente algún día del mes. **Profesor con más alumnos** = socios con una rutina activa suya.
+- Gráficos: ingresos y gastos, y altas y bajas (12 meses, barras agrupadas con leyenda y tabla), gastos por categoría (barras horizontales) y socios activos. Las dos series usan `--serie-1` / `--serie-2` (validadas para daltonismo en los dos temas).
+

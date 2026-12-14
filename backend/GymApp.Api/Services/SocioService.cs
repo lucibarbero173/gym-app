@@ -65,22 +65,27 @@ public class SocioService(
             {
                 s.Id, s.Nombre, s.Apellido, s.Dni, Email = s.Usuario.Email!, s.Telefono, s.Estado,
                 EmailConfirmado = s.Usuario.EmailConfirmed,
-                Ultima = s.Membresias
+                Cuotas = s.Membresias
                     .Where(m => m.Estado == EstadoMembresia.Activa)
-                    .OrderByDescending(m => m.FechaVencimiento)
-                    .Select(m => new { m.Estado, m.FechaInicio, m.FechaVencimiento })
-                    .FirstOrDefault(),
+                    .Select(m => new CuotaBreve(m.FechaInicio, m.FechaVencimiento))
+                    .ToList(),
                 TieneDeuda = s.Membresias.Any(m =>
                     m.Estado == EstadoMembresia.Activa && m.FechaInicio <= hoy &&
                     m.Precio > (m.Pagos.Where(p => p.Estado == EstadoPago.Pagado).Sum(p => (decimal?)p.Importe) ?? 0))
             })
             .ToListAsync();
 
-        var items = filas.Select(f => new SocioListadoDto(
-            f.Id, f.Nombre, f.Apellido, f.Dni, f.Email, f.Telefono, f.Estado, f.EmailConfirmado,
-            f.Ultima?.FechaVencimiento,
-            f.Ultima is null ? null : CuotaCalculo.Situacion(f.Ultima.Estado, f.Ultima.FechaInicio, f.Ultima.FechaVencimiento, hoy, _diasAviso),
-            f.TieneDeuda)).ToList();
+        var items = filas.Select(f =>
+        {
+            // La cuota en curso (no la que vence más tarde: una renovación ya cargada no tiene que tapar la actual).
+            var actual = CuotaCalculo.Actual(f.Cuotas, c => c.Inicio, c => c.Vencimiento, hoy);
+            return new SocioListadoDto(
+                f.Id, f.Nombre, f.Apellido, f.Dni, f.Email, f.Telefono, f.Estado, f.EmailConfirmado,
+                actual?.Vencimiento,
+                actual is null ? null : CuotaCalculo.Situacion(EstadoMembresia.Activa, actual.Inicio, actual.Vencimiento, hoy, _diasAviso),
+                f.TieneDeuda,
+                actual?.Inicio);
+        }).ToList();
 
         return new PaginaDto<SocioListadoDto>(items, total, pagina, tamanioPagina);
     }
@@ -200,6 +205,7 @@ public class SocioService(
         if (!string.IsNullOrWhiteSpace(request.Motivo)) detalle += $" Motivo: {request.Motivo.Trim()}";
 
         socio.Estado = nuevo;
+        socio.FechaBaja = nuevo == EstadoSocio.Inactivo ? reloj.AhoraUtc : null;
         historial.Registrar(nameof(Socio), socio.Id, "CambioEstado", detalle, socio.Id);
         await db.SaveChangesAsync();
 
@@ -284,4 +290,6 @@ public class SocioService(
         s.Estado, s.FechaInscripcion,
         new ContactoEmergenciaDto(s.ContactoEmergencia.Nombre, s.ContactoEmergencia.Telefono, s.ContactoEmergencia.Vinculo),
         s.AptoFisicoVencimiento);
+
+    private sealed record CuotaBreve(DateOnly Inicio, DateOnly Vencimiento);
 }

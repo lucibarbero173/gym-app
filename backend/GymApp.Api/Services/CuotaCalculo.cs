@@ -15,6 +15,18 @@ public static class CuotaCalculo
         return SituacionCuota.Vigente;
     }
 
+    /// <summary>
+    /// La cuota que representa al socio hoy: la que está en curso; si no hay, la próxima que empieza;
+    /// si tampoco, la última que venció. Null si no tiene ninguna.
+    /// </summary>
+    public static T? Actual<T>(IEnumerable<T> cuotas, Func<T, DateOnly> inicio, Func<T, DateOnly> vencimiento, DateOnly hoy) where T : class
+    {
+        var lista = cuotas.ToList();
+        return lista.Where(m => inicio(m) <= hoy && vencimiento(m) >= hoy).OrderBy(inicio).FirstOrDefault()
+            ?? lista.Where(m => inicio(m) > hoy).OrderBy(inicio).FirstOrDefault()
+            ?? lista.OrderByDescending(vencimiento).FirstOrDefault();
+    }
+
     /// <summary>Días que faltan para el vencimiento (0 = vence hoy; negativo = ya venció).</summary>
     public static int DiasRestantes(DateOnly vencimiento, DateOnly hoy) => vencimiento.DayNumber - hoy.DayNumber;
 

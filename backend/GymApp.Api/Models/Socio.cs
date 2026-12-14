@@ -35,6 +35,12 @@ public class Socio
     /// <summary>Si es true, los profesores que le armaron una rutina pueden ver sus fotos de progreso.</summary>
     public bool CompartirFotosConProfesores { get; set; }
 
+    /// <summary>Cuándo pasó a Inactivo (UTC). Null si no está inactivo. Se usa para contar las bajas del mes.</summary>
+    public DateTime? FechaBaja { get; set; }
+
+    /// <summary>Desde qué día está en riesgo alto de abandono (lo mantiene el proceso diario de alertas). Null si no lo está.</summary>
+    public DateOnly? RiesgoAltoDesde { get; set; }
+
     public List<Membresia> Membresias { get; set; } = [];
 }
 

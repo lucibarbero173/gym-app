@@ -103,3 +103,36 @@ public class AlertasOptions
     /// <summary>Las notificaciones leídas se borran después de estos días; las no leídas, al doble.</summary>
     public int DiasRetencion { get; set; } = 90;
 }
+
+/// <summary>Indicadores del negocio (Gym Intelligence) y reglas del riesgo de abandono.</summary>
+public class NegocioOptions
+{
+    public const string Seccion = "Negocio";
+
+    /// <summary>Días después del vencimiento sin renovar a partir de los cuales el socio cuenta como baja.</summary>
+    public int DiasParaBaja { get; set; } = 30;
+
+    /// <summary>Visitas por semana (promedio de las últimas 4) para considerar que viene con regularidad.</summary>
+    public int VisitasSemanalesRegular { get; set; } = 2;
+
+    /// <summary>Puntaje desde el que el riesgo es alto (genera alerta) y desde el que es medio.</summary>
+    public int UmbralRiesgoAlto { get; set; } = 50;
+    public int UmbralRiesgoMedio { get; set; } = 30;
+
+    /// <summary>Días sin venir que suman puntos, y cuántos.</summary>
+    public int DiasSinVenirRiesgo { get; set; } = 15;
+    public int PuntosSinVenir { get; set; } = 25;
+    public int DiasSinVenirRiesgoGrave { get; set; } = 30;
+    public int PuntosSinVenirGrave { get; set; } = 35;
+
+    /// <summary>La frecuencia de las últimas 4 semanas cayó más de este porcentaje respecto de las 8 anteriores.</summary>
+    public int PorcentajeCaidaFrecuencia { get; set; } = 50;
+    public int PuntosCaidaFrecuencia { get; set; } = 30;
+
+    public int PuntosCuotaVencida { get; set; } = 25;
+    public int PuntosDeuda { get; set; } = 10;
+
+    /// <summary>Socio nuevo (menos de estos días) que viene menos de una vez por semana.</summary>
+    public int DiasSocioNuevo { get; set; } = 60;
+    public int PuntosNuevoPocaAsistencia { get; set; } = 10;
+}

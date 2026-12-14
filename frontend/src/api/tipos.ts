@@ -49,6 +49,7 @@ export interface SocioListado {
   vencimientoCuota: FechaISO | null
   situacionCuota: SituacionCuota | null
   tieneDeuda: boolean
+  inicioCuota: FechaISO | null
 }
 
 export interface SocioDetalle {
@@ -635,4 +636,131 @@ export interface EjecucionAlertas {
   manual: boolean
   generadas: number
   error: string | null
+}
+
+// ---------- Fase 6: negocio ----------
+
+export interface CategoriaGasto {
+  id: number
+  nombre: string
+  activa: boolean
+  cantidadGastos: number
+}
+
+export type EstadoGasto = 'Registrado' | 'Anulado'
+
+export interface Gasto {
+  id: number
+  fecha: string
+  categoriaId: number
+  categoria: string
+  descripcion: string
+  importe: number
+  medioPago: MedioPago
+  proveedor: string | null
+  esFijo: boolean
+  tieneComprobante: boolean
+  comprobanteEsPdf: boolean
+  estado: EstadoGasto
+  motivoAnulacion: string | null
+  registradoPor: string | null
+  fechaRegistro: string
+}
+
+export interface GuardarGasto {
+  fecha: string
+  categoriaId: number | null
+  descripcion: string
+  importe: number
+  medioPago: MedioPago
+  proveedor: string | null
+  esFijo: boolean
+}
+
+export interface TotalCategoria {
+  categoriaId: number
+  categoria: string
+  total: number
+}
+
+export interface ListadoGastos {
+  items: Gasto[]
+  total: number
+  porCategoria: TotalCategoria[]
+}
+
+export interface GastoFijoPropuesto {
+  origenId: number
+  categoriaId: number
+  categoria: string
+  descripcion: string
+  importeAnterior: number
+  fechaAnterior: string
+  fechaPropuesta: string
+  medioPago: MedioPago
+  proveedor: string | null
+}
+
+export type NivelRiesgo = 'Bajo' | 'Medio' | 'Alto'
+
+export interface RiesgoSocio {
+  socioId: number
+  nombre: string
+  puntaje: number
+  nivel: NivelRiesgo
+  motivos: string[]
+  ultimaVisita: string | null
+  visitasSemanaActual: number
+  visitasSemanaAnterior: number
+  riesgoAltoDesde: string | null
+}
+
+export interface Intelligence {
+  mes: string
+  esMesActual: boolean
+  socios: {
+    activos: number
+    inactivos: number
+    nuevos: number
+    bajas: number
+    detalleBajas: { id: number; nombre: string; detalle: string }[]
+    renovadas: number
+    noRenovadas: number
+    renovacionEnPlazo: number
+    porcentajeRenovacion: number | null
+  }
+  finanzas: {
+    ingresos: number
+    gastos: number
+    resultado: number
+    margen: number | null
+    gastosPorCategoria: TotalCategoria[]
+    proyeccion: {
+      total: number
+      cobrado: number
+      saldoCuotasDelMes: number
+      renovacionesEsperadas: number
+      cuotasPorRenovar: number
+      tasaRenovacionUsada: number
+    } | null
+  }
+  uso: {
+    sociosConCuota: number
+    regulares: number
+    porcentajeRegulares: number | null
+    visitas: number
+    horariosPico: { dia: DiaSemana; hora: number; visitas: number }[]
+  }
+  profesores: { profesorId: number; nombre: string; alumnos: number }[]
+  riesgo: { alto: number; medio: number; principales: RiesgoSocio[] }
+}
+
+export interface IntelligenceMes {
+  mes: string
+  ingresos: number
+  gastos: number
+  resultado: number
+  nuevos: number
+  bajas: number
+  activos: number
 }

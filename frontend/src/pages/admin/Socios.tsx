@@ -108,7 +108,7 @@ export function Socios() {
                       {s.situacionCuota ? (
                         <>
                           <Badge tono={tonoSituacion[s.situacionCuota]}>{textoSituacion[s.situacionCuota]}</Badge>{' '}
-                          <small>{fecha(s.vencimientoCuota)}</small>
+                          <small>{s.situacionCuota === 'Futura' ? `empieza el ${fecha(s.inicioCuota)}` : fecha(s.vencimientoCuota)}</small>
                         </>
                       ) : (
                         <small className="texto-suave">Sin plan</small>

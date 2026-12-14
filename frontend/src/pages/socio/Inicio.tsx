@@ -31,6 +31,12 @@ export function SocioInicio() {
   return (
     <>
       <PageHeader titulo={<>Hola, <span className="acento">{usuario?.nombre.split(' ')[0]}</span></>} subtitulo="Tu entrenamiento, el gimnasio y tu cuota de un vistazo" />
+      {/* Lo primero que se ve: si debe, que no se pierda entre las tarjetas. */}
+      {deudaTotal > 0 && (
+        <Alerta tipo="error">
+          Tenés un saldo pendiente de <strong>{pesos(deudaTotal)}</strong>. <Link to="/socio/pagos">Ver mis pagos</Link>
+        </Alerta>
+      )}
       <AvisoEmail />
       <Link to="/socio/qr" className="btn btn-primario btn-bloque btn-qr">
         <QrCode size={20} /> Mostrar mi QR para entrar
@@ -42,14 +48,17 @@ export function SocioInicio() {
       {cargando && <Cargando />}
       {!cargando && datos && (
         <>
-          {actual ? <CuotaActual m={actual} /> : <Tarjeta titulo="Mi cuota"><p>No tenés un plan activo. Acercate a recepción para asignarte uno.</p></Tarjeta>}
-          {deudaTotal > 0 && (
-            <Alerta tipo="error">
-              Tenés un saldo pendiente de <strong>{pesos(deudaTotal)}</strong>.
-            </Alerta>
+          {actual ? (
+            <CuotaActual m={actual} />
+          ) : (
+            proximas.length === 0 && (
+              <Tarjeta titulo="Mi cuota">
+                <p>No tenés un plan activo. Acercate a recepción para asignarte uno.</p>
+              </Tarjeta>
+            )
           )}
           {proximas.map((m) => (
-            <Tarjeta key={m.id} titulo="Próximo período">
+            <Tarjeta key={m.id} titulo={actual ? 'Próximo período' : `Tu plan empieza el ${fecha(m.fechaInicio)}`}>
               <p>
                 <strong>{m.planNombre}</strong> del {fecha(m.fechaInicio)} al {fecha(m.fechaVencimiento)}
               </p>

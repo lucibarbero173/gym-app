@@ -30,6 +30,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ObjetivoSocio> ObjetivosSocios => Set<ObjetivoSocio>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
     public DbSet<EjecucionAlertas> EjecucionesAlertas => Set<EjecucionAlertas>();
+    public DbSet<CategoriaGasto> CategoriasGasto => Set<CategoriaGasto>();
+    public DbSet<Gasto> Gastos => Set<Gasto>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -28,11 +28,14 @@ export function TarjetaAcceso({ socio }: { socio: SocioDetalle }) {
       <Alerta>{evaluacion.error}</Alerta>
       {e && (
         <div className="acceso-estado">
-          {e.permitido ? <Badge tono="ok">Puede ingresar</Badge> : <Badge tono="error">Acceso bloqueado</Badge>}
+          {e.permitido ? <Badge tono="ok">Hoy puede entrar</Badge> : <Badge tono="error">Hoy no puede entrar</Badge>}
           {e.accesosTotales !== null && (
             <span className="texto-suave">
               {e.accesosUsados ?? 0} de {e.accesosTotales} accesos usados
             </span>
+          )}
+          {!e.permitido && socio.estado === 'Activo' && (
+            <p className="texto-suave texto-chico">La cuenta está activa, pero el control de acceso no lo deja pasar por:</p>
           )}
           {e.motivos.length > 0 && (
             <ul className="lista-motivos texto-error">

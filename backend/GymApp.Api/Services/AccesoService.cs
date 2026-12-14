@@ -176,16 +176,17 @@ public class AccesoService(
         var motivos = new List<string>();
         var avisos = new List<string>();
 
-        if (socio.Estado == EstadoSocio.Suspendido) motivos.Add("Tu cuenta está suspendida. Acercate a recepción.");
-        if (socio.Estado == EstadoSocio.Inactivo) motivos.Add("Tu cuenta está dada de baja. Acercate a recepción.");
+        // Los textos son neutros: los lee el socio en el kiosco y el admin en la ficha.
+        if (socio.Estado == EstadoSocio.Suspendido) motivos.Add("La cuenta está suspendida. Hay que pasar por recepción.");
+        if (socio.Estado == EstadoSocio.Inactivo) motivos.Add("La cuenta está dada de baja. Hay que pasar por recepción.");
 
         // Apto físico: vencido bloquea; no cargado solo avisa.
         if (socio.AptoFisicoVencimiento is null)
-            avisos.Add("No tenés el apto físico cargado. Traelo a recepción.");
+            avisos.Add("Falta el apto físico: hay que traerlo a recepción.");
         else if (socio.AptoFisicoVencimiento < hoy)
-            motivos.Add($"Tu apto físico venció el {F(socio.AptoFisicoVencimiento.Value)}.");
+            motivos.Add($"El apto físico venció el {F(socio.AptoFisicoVencimiento.Value)}.");
         else if (socio.AptoFisicoVencimiento.Value.DayNumber - hoy.DayNumber <= _op.DiasAvisoVencimiento)
-            avisos.Add($"Tu apto físico vence el {F(socio.AptoFisicoVencimiento.Value)}.");
+            avisos.Add($"El apto físico vence el {F(socio.AptoFisicoVencimiento.Value)}.");
 
         var membresias = await db.Membresias.AsNoTracking()
             .Where(m => m.SocioId == socio.Id && m.Estado == EstadoMembresia.Activa && m.FechaInicio <= hoy)
@@ -199,10 +200,18 @@ public class AccesoService(
         var vigente = membresias.Where(m => m.FechaVencimiento >= hoy).OrderBy(m => m.FechaInicio).FirstOrDefault();
         if (vigente is null)
         {
+            // Sin cuota en curso: puede que la próxima todavía no haya empezado, o que la última ya haya vencido.
+            var proxima = await db.Membresias.AsNoTracking()
+                .Where(m => m.SocioId == socio.Id && m.Estado == EstadoMembresia.Activa && m.FechaInicio > hoy)
+                .OrderBy(m => m.FechaInicio)
+                .Select(m => new { m.FechaInicio, PlanNombre = m.Plan.Nombre })
+                .FirstOrDefaultAsync();
             var ultima = membresias.OrderByDescending(m => m.FechaVencimiento).FirstOrDefault();
-            motivos.Add(ultima is null
-                ? "No tenés un plan activo. Acercate a recepción."
-                : $"Tu cuota venció el {F(ultima.FechaVencimiento)}.");
+            motivos.Add(proxima is not null
+                ? $"El plan {proxima.PlanNombre} empieza el {F(proxima.FechaInicio)}: hasta ese día no puede entrar."
+                : ultima is null
+                    ? "No hay un plan activo. Hay que pasar por recepción."
+                    : $"La cuota venció el {F(ultima.FechaVencimiento)}.");
         }
 
         // Deuda: cada cuota se puede pagar hasta el día límite del mes en que empieza.
@@ -211,9 +220,11 @@ public class AccesoService(
             var saldo = m.Precio - m.Pagado;
             var limite = FechaLimitePago(m.FechaInicio);
             if (hoy > limite)
-                motivos.Add($"Tenés una cuota impaga de {M(saldo)} (vencía el {F(limite)}).");
+                motivos.Add($"Cuota impaga: {M(saldo)}. El plazo para pagar venció el {F(limite)}.");
+            else if (hoy == limite)
+                avisos.Add($"Hay {M(saldo)} para pagar: el plazo vence hoy. Desde mañana, sin el pago, no puede entrar.");
             else
-                avisos.Add($"Recordá pagar {M(saldo)} antes del {F(limite)}.");
+                avisos.Add($"Hay {M(saldo)} para pagar hasta el {F(limite)} inclusive.");
         }
 
         int? usados = null;
@@ -221,7 +232,7 @@ public class AccesoService(
         {
             var dias = vigente.FechaVencimiento.DayNumber - hoy.DayNumber;
             if (dias <= _op.DiasAvisoVencimiento)
-                avisos.Add(dias == 0 ? "Tu cuota vence hoy." : $"Tu cuota vence en {dias} {(dias == 1 ? "día" : "días")}.");
+                avisos.Add(dias == 0 ? "La cuota vence hoy." : $"La cuota vence en {dias} {(dias == 1 ? "día" : "días")}.");
 
             if (vigente.CantidadAccesos is not null)
             {
@@ -229,9 +240,9 @@ public class AccesoService(
                 var yaVinoHoy = await asistencias.VinoHoyAsync(socio.Id, vigente.Id);
                 // Volver el mismo día no descuenta otro acceso.
                 if (!yaVinoHoy && usados >= vigente.CantidadAccesos)
-                    motivos.Add($"Usaste los {vigente.CantidadAccesos} accesos de tu plan.");
+                    motivos.Add($"Ya se usaron los {vigente.CantidadAccesos} accesos del plan en este período.");
                 else if (!yaVinoHoy && vigente.CantidadAccesos - usados <= 2)
-                    avisos.Add($"Te quedan {vigente.CantidadAccesos - usados} accesos en este período.");
+                    avisos.Add($"Quedan {vigente.CantidadAccesos - usados} accesos en este período.");
             }
         }
 

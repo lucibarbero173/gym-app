@@ -19,7 +19,9 @@ public record SocioListadoDto(
     bool EmailConfirmado,
     DateOnly? VencimientoCuota,
     SituacionCuota? SituacionCuota,
-    bool TieneDeuda);
+    bool TieneDeuda,
+    /// <summary>Inicio de la cuota que se muestra (para las que todavía no empezaron).</summary>
+    DateOnly? InicioCuota = null);
 
 public record SocioDetalleDto(
     int Id,

@@ -21,6 +21,7 @@ builder.Services.Configure<FrontendOptions>(config.GetSection(FrontendOptions.Se
 builder.Services.Configure<GimnasioOptions>(config.GetSection(GimnasioOptions.Seccion));
 builder.Services.Configure<AlmacenamientoOptions>(config.GetSection(AlmacenamientoOptions.Seccion));
 builder.Services.Configure<AlertasOptions>(config.GetSection(AlertasOptions.Seccion));
+builder.Services.Configure<NegocioOptions>(config.GetSection(NegocioOptions.Seccion));
 
 var jwt = config.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
 if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
@@ -133,6 +134,9 @@ builder.Services.AddScoped<IAptitudService, AptitudService>();
 builder.Services.AddScoped<IDashboardSocioService, DashboardSocioService>();
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
 builder.Services.AddScoped<IAlertasService, AlertasService>();
+builder.Services.AddScoped<IGastoService, GastoService>();
+builder.Services.AddScoped<IRiesgoService, RiesgoService>();
+builder.Services.AddScoped<IIntelligenceService, IntelligenceService>();
 builder.Services.AddSingleton<IAlmacenamientoArchivos, AlmacenamientoLocal>();
 builder.Services.AddSingleton<IProcesadorImagenes, ProcesadorImagenes>();
 builder.Services.AddSingleton<IQrTokenService, QrTokenService>();

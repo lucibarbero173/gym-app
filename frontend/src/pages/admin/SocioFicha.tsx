@@ -20,6 +20,7 @@ import {
 import { mensajeError, useCarga } from '../../utils/useCarga'
 import { TarjetaAcceso } from './TarjetaAcceso'
 import { TarjetaHistorial } from './TarjetaHistorial'
+import { TarjetaRiesgo } from './TarjetaRiesgo'
 import { TarjetaApto } from './TarjetaApto'
 import { TarjetaRutinas } from './TarjetaRutinas'
 import { AnularPagoModal, AsignarPlanModal, CambiarEstadoModal, RegistrarPagoModal } from './Modales'
@@ -118,6 +119,8 @@ export function SocioFicha() {
         </Tarjeta>
 
         <TarjetaAcceso socio={s} />
+
+        <TarjetaRiesgo socioId={id} />
 
         <TarjetaApto socioId={id} onVencimiento={(v) => socio.setDatos({ ...s, aptoFisicoVencimiento: v })} />
 
