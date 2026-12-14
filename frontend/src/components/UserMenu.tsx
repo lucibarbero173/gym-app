@@ -1,4 +1,4 @@
-import { ChevronDown, KeyRound, LogOut, Moon, Sun, UserRound } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, Moon, Sun, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth'
@@ -11,7 +11,13 @@ function iniciales(nombre: string, email: string): string {
 }
 
 /** Menú desplegable del usuario: perfil, contraseña, tema y cerrar sesión. */
-export function UserMenu({ rutaPerfil }: { rutaPerfil: string }) {
+export interface ItemMenu {
+  to: string
+  texto: string
+  icono: LucideIcon
+}
+
+export function UserMenu({ rutaPerfil, extras = [] }: { rutaPerfil: string; extras?: ItemMenu[] }) {
   const { usuario, logout } = useAuth()
   const { tema, alternar } = useTema()
   const [abierto, setAbierto] = useState(false)
@@ -32,7 +38,8 @@ export function UserMenu({ rutaPerfil }: { rutaPerfil: string }) {
   }, [abierto])
 
   if (!usuario) return null
-  const nombre = usuario.rol === 'Socio' ? usuario.nombre : usuario.email
+  const tieneNombre = usuario.rol !== 'Administrador' && usuario.nombre !== usuario.rol
+  const nombre = tieneNombre ? usuario.nombre : usuario.email
 
   return (
     <div className="user-menu" ref={ref}>
@@ -55,13 +62,18 @@ export function UserMenu({ rutaPerfil }: { rutaPerfil: string }) {
           <div className="user-menu-cabecera">
             <span className="avatar avatar-grande">{iniciales(usuario.nombre, usuario.email)}</span>
             <div>
-              <div className="user-menu-nombre">{usuario.rol === 'Socio' ? usuario.nombre : usuario.rol}</div>
+              <div className="user-menu-nombre">{tieneNombre ? usuario.nombre : usuario.rol}</div>
               <div className="texto-suave">{usuario.email}</div>
             </div>
           </div>
           <Link to={rutaPerfil} role="menuitem" onClick={() => setAbierto(false)}>
             <UserRound size={18} /> Mi perfil
           </Link>
+          {extras.map(({ to, texto, icono: Icono }) => (
+            <Link key={to} to={to} role="menuitem" onClick={() => setAbierto(false)}>
+              <Icono size={18} /> {texto}
+            </Link>
+          ))}
           <Link to={`${rutaPerfil}#password`} role="menuitem" onClick={() => setAbierto(false)}>
             <KeyRound size={18} /> Cambiar contraseña
           </Link>

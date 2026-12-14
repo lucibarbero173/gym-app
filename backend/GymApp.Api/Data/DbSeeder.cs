@@ -49,7 +49,30 @@ public static class DbSeeder
             return;
         }
 
-        await CrearUsuarioAsync(userManager, logger, "profesor@gym.local", devPassword, Roles.Profesor);
+        var profesorUsuario = await CrearUsuarioAsync(userManager, logger, "profesor@gym.local", devPassword, Roles.Profesor);
+        if (profesorUsuario is not null && !await db.Profesores.AnyAsync(p => p.UsuarioId == profesorUsuario.Id))
+        {
+            db.Profesores.Add(new Profesor
+            {
+                UsuarioId = profesorUsuario.Id,
+                Nombre = "Carla",
+                Apellido = "Profe",
+                Dni = "28999111",
+                Telefono = "11 5555-2222",
+                Especialidad = "Musculación y funcional",
+                FechaAlta = DateTime.UtcNow,
+                Horarios =
+                [
+                    new HorarioProfesor { Dia = DiaSemana.Lunes, Desde = new TimeOnly(8, 0), Hasta = new TimeOnly(14, 0), Actividad = "Sala de musculación" },
+                    new HorarioProfesor { Dia = DiaSemana.Miercoles, Desde = new TimeOnly(8, 0), Hasta = new TimeOnly(14, 0), Actividad = "Sala de musculación" },
+                    new HorarioProfesor { Dia = DiaSemana.Viernes, Desde = new TimeOnly(16, 0), Hasta = new TimeOnly(22, 0), Actividad = "Funcional" }
+                ]
+            });
+            await db.SaveChangesAsync();
+            logger.LogInformation("Ficha de profesor de prueba creada: profesor@gym.local");
+        }
+
+        await SembrarEjerciciosAsync(db);
 
         if (!await db.Planes.AnyAsync())
         {
@@ -88,6 +111,80 @@ public static class DbSeeder
             await db.SaveChangesAsync();
             logger.LogInformation("Socio de prueba creado: socio@gym.local");
         }
+
+        await SembrarRutinaDeEjemploAsync(db, logger);
+    }
+
+    /// <summary>Biblioteca inicial con ejercicios comunes (sin videos: los carga el gimnasio).</summary>
+    private static async Task SembrarEjerciciosAsync(AppDbContext db)
+    {
+        if (await db.Ejercicios.AnyAsync()) return;
+        (string Nombre, GrupoMuscular Grupo)[] ejercicios =
+        [
+            ("Press de banca plano", GrupoMuscular.Pecho), ("Press inclinado con mancuernas", GrupoMuscular.Pecho),
+            ("Aperturas con mancuernas", GrupoMuscular.Pecho), ("Flexiones de brazos", GrupoMuscular.Pecho),
+            ("Dominadas", GrupoMuscular.Espalda), ("Jalón al pecho", GrupoMuscular.Espalda), ("Remo con barra", GrupoMuscular.Espalda),
+            ("Remo con mancuerna a una mano", GrupoMuscular.Espalda), ("Peso muerto", GrupoMuscular.Espalda),
+            ("Press militar", GrupoMuscular.Hombros), ("Elevaciones laterales", GrupoMuscular.Hombros), ("Face pull", GrupoMuscular.Hombros),
+            ("Curl con barra", GrupoMuscular.Biceps), ("Curl martillo", GrupoMuscular.Biceps),
+            ("Fondos en paralelas", GrupoMuscular.Triceps), ("Extensión de tríceps en polea", GrupoMuscular.Triceps), ("Press francés", GrupoMuscular.Triceps),
+            ("Sentadilla", GrupoMuscular.Piernas), ("Prensa", GrupoMuscular.Piernas), ("Estocadas", GrupoMuscular.Piernas),
+            ("Sillón de cuádriceps", GrupoMuscular.Piernas), ("Camilla de isquiotibiales", GrupoMuscular.Piernas), ("Gemelos de pie", GrupoMuscular.Piernas),
+            ("Hip thrust", GrupoMuscular.Gluteos), ("Peso muerto rumano", GrupoMuscular.Gluteos), ("Patada de glúteo en polea", GrupoMuscular.Gluteos),
+            ("Plancha", GrupoMuscular.Abdomen), ("Crunch abdominal", GrupoMuscular.Abdomen), ("Elevación de piernas colgado", GrupoMuscular.Abdomen),
+            ("Cinta", GrupoMuscular.Cardio), ("Bicicleta fija", GrupoMuscular.Cardio), ("Remo ergómetro", GrupoMuscular.Cardio),
+            ("Burpees", GrupoMuscular.CuerpoCompleto), ("Kettlebell swing", GrupoMuscular.CuerpoCompleto)
+        ];
+        db.Ejercicios.AddRange(ejercicios.Select(e => new Ejercicio { Nombre = e.Nombre, GrupoMuscular = e.Grupo }));
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Una rutina activa para el socio de prueba, armada por el profesor de prueba.</summary>
+    private static async Task SembrarRutinaDeEjemploAsync(AppDbContext db, ILogger logger)
+    {
+        var socio = await db.Socios.FirstOrDefaultAsync(s => s.Usuario.Email == "socio@gym.local");
+        var profesor = await db.Profesores.FirstOrDefaultAsync(p => p.Usuario.Email == "profesor@gym.local");
+        if (socio is null || profesor is null || await db.Rutinas.AnyAsync(r => r.SocioId == socio.Id)) return;
+
+        var ej = await db.Ejercicios.ToDictionaryAsync(e => e.Nombre, e => e.Id);
+        RutinaEjercicio E(string nombre, int series, int min, int? max, decimal? peso, int descanso = 90) => new()
+        {
+            EjercicioId = ej[nombre], Series = series, RepeticionesMin = min, RepeticionesMax = max, PesoSugerido = peso, DescansoSegundos = descanso
+        };
+        void Numerar(RutinaDia d) { for (var i = 0; i < d.Ejercicios.Count; i++) d.Ejercicios[i].Orden = i + 1; }
+
+        var diaA = new RutinaDia
+        {
+            Orden = 1, Nombre = "Día A – Pecho, hombros y tríceps",
+            DiasSemana = DiasSemana.AMascara([DiaSemana.Lunes, DiaSemana.Jueves]),
+            Ejercicios = [E("Press de banca plano", 4, 8, 10, 40), E("Press inclinado con mancuernas", 3, 10, 12, 14),
+                E("Elevaciones laterales", 3, 12, 15, 6, 60), E("Extensión de tríceps en polea", 3, 12, null, 20, 60)]
+        };
+        var diaB = new RutinaDia
+        {
+            Orden = 2, Nombre = "Día B – Piernas y abdomen",
+            DiasSemana = DiasSemana.AMascara([DiaSemana.Martes, DiaSemana.Viernes]),
+            Ejercicios = [E("Sentadilla", 4, 8, 10, 50, 120), E("Prensa", 3, 10, 12, 100), E("Camilla de isquiotibiales", 3, 12, null, 25, 60),
+                new RutinaEjercicio { EjercicioId = ej["Plancha"], Series = 3, Segundos = 40, DescansoSegundos = 45 }]
+        };
+        var diaC = new RutinaDia
+        {
+            Orden = 3, Nombre = "Día C – Espalda y bíceps",
+            DiasSemana = DiasSemana.AMascara([DiaSemana.Miercoles]),
+            Ejercicios = [E("Jalón al pecho", 4, 8, 10, 45), E("Remo con mancuerna a una mano", 3, 10, 12, 18), E("Curl con barra", 3, 10, 12, 20, 60)]
+        };
+        foreach (var d in new[] { diaA, diaB, diaC }) Numerar(d);
+
+        var ahora = DateTime.UtcNow;
+        db.Rutinas.Add(new Rutina
+        {
+            SocioId = socio.Id, ProfesorId = profesor.Id, Nombre = "Hipertrofia 3 días", Objetivo = ObjetivoRutina.Hipertrofia,
+            FechaInicio = DateOnly.FromDateTime(ahora), Estado = EstadoRutina.Activa,
+            Observaciones = "Entrá en calor 10 minutos antes. Si algún ejercicio molesta, avisame.",
+            FechaCreacion = ahora, FechaModificacion = ahora, Dias = [diaA, diaB, diaC]
+        });
+        await db.SaveChangesAsync();
+        logger.LogInformation("Rutina de ejemplo creada para socio@gym.local");
     }
 
     private static async Task<ApplicationUser?> CrearUsuarioAsync(

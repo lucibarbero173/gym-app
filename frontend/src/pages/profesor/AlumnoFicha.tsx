@@ -1,0 +1,89 @@
+import { ClipboardList, TrendingUp } from 'lucide-react'
+import { Link, useParams } from 'react-router'
+import { alumnosApi, rutinasApi } from '../../api/entrenamiento'
+import { ProgresoEjercicios } from '../../components/Progreso'
+import { Alerta, Badge, Cargando, Dato, PageHeader, Tarjeta, Vacio } from '../../components/ui'
+import { fecha, fechaHora, kg, textoObjetivo, tonoEstadoRutina, tonoEstadoSocio } from '../../utils/formato'
+import { useCarga } from '../../utils/useCarga'
+import { SesionesLista } from '../entrenamiento/SesionesLista'
+
+/** Ficha del alumno para el profesor: sin datos sensibles. */
+export function AlumnoFicha() {
+  const id = Number(useParams().id)
+  const { datos: a, error, cargando } = useCarga(() => alumnosApi.obtener(id), [id])
+  const activa = a?.rutinas.find((r) => r.estado === 'Activa')
+  const progreso = useCarga(() => (activa ? rutinasApi.progreso(activa.id) : Promise.resolve([])), [activa?.id])
+
+  if (cargando && !a) return <Cargando />
+  if (error || !a) return <Alerta>{error}</Alerta>
+
+  return (
+    <>
+      <PageHeader
+        volver={{ to: '/profesor/alumnos', texto: 'Alumnos' }}
+        titulo={
+          <>
+            {a.nombre} {a.apellido} {a.estado !== 'Activo' && <Badge tono={tonoEstadoSocio[a.estado]}>{a.estado}</Badge>}
+            {a.adentroAhora && <Badge tono="ok">En el gimnasio</Badge>}
+          </>
+        }
+        subtitulo={[a.edad !== null && `${a.edad} años`, `${a.visitasEsteMes} visitas este mes`, a.ultimaVisita && `última: ${fechaHora(a.ultimaVisita)}`].filter(Boolean).join(' · ')}
+        acciones={
+          a.estado === 'Activo' && (
+            <Link to={`/profesor/rutinas/nueva?socio=${a.id}`} className="btn btn-primario">
+              <ClipboardList size={18} /> Nueva rutina
+            </Link>
+          )
+        }
+      />
+
+      {a.sugerencias.map((s) => (
+        <div key={s.rutinaEjercicioId} className="alerta alerta-aviso" role="status">
+          <TrendingUp size={18} aria-hidden />
+          <span>
+            <strong>{s.ejercicio}:</strong> completó todas las series con {kg(s.pesoActual)} en sus últimas sesiones. Conviene subir la carga.
+          </span>
+        </div>
+      ))}
+
+      <div className="ficha-grilla">
+        <Tarjeta titulo="Rutinas">
+          {a.rutinas.length === 0 && <Vacio>Todavía no tiene rutinas.</Vacio>}
+          <ul className="lista-simple">
+            {a.rutinas.map((r) => (
+              <li key={r.id}>
+                <span>
+                  <Link to={`/profesor/rutinas/${r.id}`}>{r.nombre}</Link> <Badge tono={tonoEstadoRutina[r.estado]}>{r.estado}</Badge>
+                  <div className="texto-suave">
+                    {textoObjetivo[r.objetivo]} · {r.cantidadDias} días · {r.profesor}
+                  </div>
+                </span>
+                <span className="texto-suave">desde {fecha(r.fechaInicio)}</span>
+              </li>
+            ))}
+          </ul>
+        </Tarjeta>
+
+        <Tarjeta titulo="Contacto">
+          <dl className="datos">
+            <Dato label="Email">{a.email}</Dato>
+            <Dato label="Teléfono">{a.telefono}</Dato>
+            <Dato label="Contacto de emergencia">
+              {[a.contactoEmergencia.nombre, a.contactoEmergencia.vinculo && `(${a.contactoEmergencia.vinculo})`, a.contactoEmergencia.telefono].filter(Boolean).join(' ')}
+            </Dato>
+          </dl>
+        </Tarjeta>
+
+        <Tarjeta titulo="Progreso" subtitulo={activa ? `Ejercicios de "${activa.nombre}"` : 'Sin rutina activa'}>
+          <Alerta>{progreso.error}</Alerta>
+          {progreso.cargando && !progreso.datos && <Cargando />}
+          {progreso.datos && <ProgresoEjercicios progreso={progreso.datos} />}
+        </Tarjeta>
+
+        <Tarjeta titulo="Últimos entrenamientos">
+          <SesionesLista sesiones={a.ultimasSesiones} />
+        </Tarjeta>
+      </div>
+    </>
+  )
+}

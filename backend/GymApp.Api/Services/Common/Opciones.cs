@@ -50,4 +50,10 @@ public class GimnasioOptions
 
     /// <summary>Capacidad del gimnasio (personas), para mostrar qué tan lleno está.</summary>
     public int Capacidad { get; set; } = 80;
+
+    /// <summary>
+    /// Sesiones seguidas en las que el socio tiene que completar todas las series y repeticiones
+    /// con el mismo peso para sugerirle subir la carga.
+    /// </summary>
+    public int SesionesParaSubirCarga { get; set; } = 2;
 }

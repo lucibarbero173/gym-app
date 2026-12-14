@@ -43,7 +43,7 @@ function TooltipContenido({
   )
 }
 
-function TablaDatos({ datos, columna, formato }: { datos: Punto[]; columna: string; formato: (v: number) => string }) {
+function TablaDatos({ datos, columna, formato, eje = 'Mes' }: { datos: Punto[]; columna: string; formato: (v: number) => string; eje?: string }) {
   const [ver, setVer] = useState(false)
   return (
     <>
@@ -54,7 +54,7 @@ function TablaDatos({ datos, columna, formato }: { datos: Punto[]; columna: stri
         <table className="tabla tabla-compacta">
           <thead>
             <tr>
-              <th>Mes</th>
+              <th>{eje}</th>
               <th>{columna}</th>
             </tr>
           </thead>
@@ -91,15 +91,28 @@ export function GraficoBarras({ datos, columna, formato }: { datos: Punto[]; col
   )
 }
 
-export function GraficoLinea({ datos, columna, formato }: { datos: Punto[]; columna: string; formato: (v: number) => string }) {
+export function GraficoLinea({
+  datos,
+  columna,
+  formato,
+  eje = 'Mes',
+  decimales = false,
+}: {
+  datos: Punto[]
+  columna: string
+  formato: (v: number) => string
+  /** Qué representa el eje X (para la tabla y la descripción accesible). */
+  eje?: string
+  decimales?: boolean
+}) {
   return (
     <>
-      <div className="grafico" role="img" aria-label={`${columna} por mes`}>
+      <div className="grafico" role="img" aria-label={`${columna} por ${eje.toLowerCase()}`}>
         <ResponsiveContainer width="100%" height={240}>
           <LineChart data={datos} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-            <XAxis dataKey="etiqueta" {...ejeProps} />
-            <YAxis {...ejeProps} width={48} tickFormatter={ejeY} allowDecimals={false} />
+            <XAxis dataKey="etiqueta" {...ejeProps} tickMargin={8} padding={{ left: 12, right: 12 }} />
+            <YAxis {...ejeProps} width={48} tickFormatter={ejeY} allowDecimals={decimales} domain={['auto', 'auto']} />
             <Tooltip
               cursor={{ stroke: 'var(--chart-texto)', strokeWidth: 1 }}
               content={<TooltipContenido formato={formato} />}
@@ -118,7 +131,7 @@ export function GraficoLinea({ datos, columna, formato }: { datos: Punto[]; colu
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <TablaDatos datos={datos} columna={columna} formato={formato} />
+      <TablaDatos datos={datos} columna={columna} formato={formato} eje={eje} />
     </>
   )
 }

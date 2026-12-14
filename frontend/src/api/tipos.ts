@@ -250,3 +250,245 @@ export interface DispositivoCreado {
   dispositivo: Dispositivo
   token: string
 }
+
+// ---------- Fase 3: entrenamiento ----------
+
+export type DiaSemana = 'Lunes' | 'Martes' | 'Miercoles' | 'Jueves' | 'Viernes' | 'Sabado' | 'Domingo'
+export type GrupoMuscular = 'Pecho' | 'Espalda' | 'Hombros' | 'Biceps' | 'Triceps' | 'Piernas' | 'Gluteos' | 'Abdomen' | 'Cardio' | 'CuerpoCompleto'
+export type EstadoRutina = 'Borrador' | 'Activa' | 'Finalizada'
+export type ObjetivoRutina = 'Hipertrofia' | 'Fuerza' | 'BajarDePeso' | 'Resistencia' | 'General'
+
+/** Hora "HH:mm:ss" (TimeOnly). */
+export type HoraISO = string
+
+export interface Horario {
+  dia: DiaSemana
+  desde: HoraISO
+  hasta: HoraISO
+  actividad: string | null
+}
+
+export interface Profesor {
+  id: number
+  nombre: string
+  apellido: string
+  dni: string
+  email: string
+  emailConfirmado: boolean
+  telefono: string | null
+  especialidad: string | null
+  activo: boolean
+  fechaAlta: string
+  alumnosActivos: number
+  horarios: Horario[]
+}
+
+export interface GuardarProfesor {
+  nombre: string
+  apellido: string
+  dni: string
+  email: string
+  telefono: string | null
+  especialidad: string | null
+  password?: string
+}
+
+export interface FranjaHorario extends Horario {
+  profesorId: number
+  profesor: string
+}
+
+export interface Ejercicio {
+  id: number
+  nombre: string
+  grupoMuscular: GrupoMuscular
+  descripcion: string | null
+  videoUrl: string | null
+  activo: boolean
+}
+
+export interface GuardarEjercicio {
+  nombre: string
+  grupoMuscular: GrupoMuscular | ''
+  descripcion: string | null
+  videoUrl: string | null
+}
+
+export interface RutinaEjercicio {
+  id: number
+  ejercicioId: number
+  ejercicio: string
+  grupoMuscular: GrupoMuscular
+  videoUrl: string | null
+  orden: number
+  series: number
+  repeticionesMin: number | null
+  repeticionesMax: number | null
+  segundos: number | null
+  pesoSugerido: number | null
+  descansoSegundos: number | null
+  nota: string | null
+}
+
+export interface RutinaDia {
+  id: number
+  orden: number
+  nombre: string
+  diasSemana: DiaSemana[]
+  ejercicios: RutinaEjercicio[]
+}
+
+export interface RutinaListado {
+  id: number
+  nombre: string
+  socioId: number
+  socio: string
+  profesorId: number
+  profesor: string
+  objetivo: ObjetivoRutina
+  estado: EstadoRutina
+  fechaInicio: FechaISO
+  fechaFin: FechaISO | null
+  cantidadDias: number
+  fechaModificacion: string
+}
+
+export interface Rutina extends Omit<RutinaListado, 'cantidadDias'> {
+  observaciones: string | null
+  puedeEditar: boolean
+  dias: RutinaDia[]
+}
+
+export interface GuardarRutinaEjercicio {
+  id: number | null
+  ejercicioId: number
+  series: number
+  repeticionesMin: number | null
+  repeticionesMax: number | null
+  segundos: number | null
+  pesoSugerido: number | null
+  descansoSegundos: number | null
+  nota: string | null
+}
+
+export interface GuardarRutina {
+  socioId: number
+  nombre: string
+  objetivo: ObjetivoRutina
+  fechaInicio: FechaISO
+  fechaFin: FechaISO | null
+  observaciones: string | null
+  profesorId?: number | null
+  dias: { id: number | null; nombre: string; diasSemana: DiaSemana[]; ejercicios: GuardarRutinaEjercicio[] }[]
+}
+
+export interface SerieRealizada {
+  numeroSerie: number
+  repeticiones: number | null
+  segundos: number | null
+  peso: number | null
+}
+
+export interface Sesion {
+  id: number
+  fecha: FechaISO
+  fechaRegistro: string
+  dia: string
+  comentario: string | null
+  ejercicios: { ejercicioId: number; ejercicio: string; series: SerieRealizada[] }[]
+}
+
+export interface SugerenciaCarga {
+  rutinaEjercicioId: number
+  ejercicioId: number
+  ejercicio: string
+  mensaje: string
+  pesoActual: number
+}
+
+export interface AlumnoListado {
+  id: number
+  nombre: string
+  apellido: string
+  estado: EstadoSocio
+  esMiAlumno: boolean
+  rutinaActiva: string | null
+  profesorRutina: string | null
+  ultimaVisita: string | null
+  ultimaSesion: FechaISO | null
+}
+
+export interface Alumno {
+  id: number
+  nombre: string
+  apellido: string
+  edad: number | null
+  email: string
+  telefono: string | null
+  contactoEmergencia: ContactoEmergencia
+  estado: EstadoSocio
+  esMiAlumno: boolean
+  adentroAhora: boolean
+  visitasEsteMes: number
+  ultimaVisita: string | null
+  rutinas: RutinaListado[]
+  ultimasSesiones: Sesion[]
+  sugerencias: SugerenciaCarga[]
+}
+
+export interface ResumenProfesor {
+  nombre: string
+  alumnos: number
+  adentroAhora: { socioId: number; nombre: string; detalle: string | null }[]
+  sesionesHoy: { sesionId: number; socioId: number; socio: string; dia: string; fechaRegistro: string }[]
+  paraSubirCarga: { socioId: number; socio: string; ejercicio: string; mensaje: string }[]
+  sinVenir: { socioId: number; nombre: string; detalle: string | null }[]
+  borradores: RutinaListado[]
+  misHorarios: FranjaHorario[]
+}
+
+export interface MiEjercicio {
+  prescripcion: RutinaEjercicio
+  ultimaVez: SerieRealizada[]
+  fechaUltimaVez: FechaISO | null
+  sugerencia: SugerenciaCarga | null
+}
+
+export interface MiDia {
+  id: number
+  orden: number
+  nombre: string
+  diasSemana: DiaSemana[]
+  hechoHoy: boolean
+  ejercicios: MiEjercicio[]
+}
+
+export interface MiRutina {
+  id: number
+  nombre: string
+  objetivo: ObjetivoRutina
+  profesor: string
+  fechaInicio: FechaISO
+  fechaFin: FechaISO | null
+  observaciones: string | null
+  diaSugeridoId: number | null
+  sesionesEsteMes: number
+  dias: MiDia[]
+}
+
+export interface RegistrarSesion {
+  rutinaDiaId: number
+  comentario: string | null
+  ejercicios: { rutinaEjercicioId: number; series: { repeticiones: number | null; segundos: number | null; peso: number | null }[] }[]
+}
+
+export interface ResultadoSesion {
+  sesion: Sesion
+  sugerencias: SugerenciaCarga[]
+}
+
+export interface ProgresoEjercicio {
+  ejercicioId: number
+  ejercicio: string
+  puntos: { fecha: FechaISO; pesoMaximo: number | null; repeticionesTotales: number; volumen: number; series: number }[]
+}

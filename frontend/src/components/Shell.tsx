@@ -1,8 +1,9 @@
 import { Menu, X, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { Logo } from './Logo'
-import { UserMenu } from './UserMenu'
+import { UserMenu, type ItemMenu } from './UserMenu'
+import { Cargando } from './ui'
 
 export interface ItemNav {
   to: string
@@ -24,11 +25,14 @@ export function Shell({
   rutaPerfil,
   navInferior = false,
   pie,
+  menuExtra,
 }: {
   items: ItemNav[]
   rutaPerfil: string
   navInferior?: boolean
   pie?: ReactNode
+  /** Accesos extra en el menú del usuario. */
+  menuExtra?: ItemMenu[]
 }) {
   const [abierto, setAbierto] = useState(false)
 
@@ -68,11 +72,13 @@ export function Shell({
             <Logo />
           </span>
           <div className="barra-derecha">
-            <UserMenu rutaPerfil={rutaPerfil} />
+            <UserMenu rutaPerfil={rutaPerfil} extras={menuExtra} />
           </div>
         </header>
         <main className="contenido">
-          <Outlet />
+          <Suspense fallback={<Cargando />}>
+            <Outlet />
+          </Suspense>
         </main>
         <footer className="pie">© {ANIO} Lua.Dev_ Fitness</footer>
       </div>

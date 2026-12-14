@@ -120,6 +120,11 @@ builder.Services.AddScoped<IAsistenciaService, AsistenciaService>();
 builder.Services.AddScoped<IAccesoService, AccesoService>();
 builder.Services.AddScoped<IAccesoNotificador, AccesoNotificador>();
 builder.Services.AddScoped<IDispositivoService, DispositivoService>();
+builder.Services.AddScoped<IProfesorService, ProfesorService>();
+builder.Services.AddScoped<IEjercicioService, EjercicioService>();
+builder.Services.AddScoped<IRutinaService, RutinaService>();
+builder.Services.AddScoped<IEntrenamientoService, EntrenamientoService>();
+builder.Services.AddScoped<IAlumnoService, AlumnoService>();
 builder.Services.AddSingleton<IQrTokenService, QrTokenService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSignalR()

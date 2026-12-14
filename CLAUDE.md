@@ -27,6 +27,7 @@ Convenciones:
 - Cada cambio en el modelo lleva su migración de EF con un nombre descriptivo.
 - Las fechas se guardan en UTC. Los días calendario sin hora (nacimiento, inicio y vencimiento de membresías) son `DateOnly`; "hoy" se calcula con `IReloj` en la zona del gimnasio (`Gimnasio:ZonaHoraria`).
 - Los errores de negocio se lanzan desde los services con `ReglaNegocioException` (400), `NoEncontradoException` (404) o `SinPermisoException` (403); `ApiExceptionHandler` los convierte en ProblemDetails.
+- `[Authorize(Roles=...)]` a nivel de clase se combina con AND con el del método: si un endpoint tiene que admitir más roles que la clase, poné los roles en cada endpoint y dejá la clase con `[Authorize]` solo.
 - El usuario autenticado se obtiene con `IUsuarioActual`. Los endpoints del socio (`/api/mi/...`) nunca reciben ids: el socio sale del JWT.
 - Los borrados son lógicos (estado o `Activo = false`), salvo que se indique otra cosa.
 - Todo cambio de plan, pago o estado de un socio queda registrado en el Historial.
@@ -87,6 +88,17 @@ Certificado médico de aptitud física (archivo) con su fecha de vencimiento.
 - Por cada ejercicio: series, repeticiones, peso sugerido, descanso y link a un video demostrativo.
 - El socio registra los pesos que usó en cada sesión y se arma su historial de entrenamiento.
 - Aviso para subir la carga: si el socio completa todas las series y repeticiones con el mismo peso durante N sesiones seguidas, se le sugiere aumentar.
+
+Decisiones de implementación (Fase 3):
+- **Profesor:** entidad propia vinculada a un usuario de Identity con rol Profesor. Un profe inactivo no puede loguearse y su token deja de servir. Panel propio en `/api/profesor/...` (resumen, perfil, sus horarios).
+- **Horarios** = turnos de los profesores (día, desde, hasta, actividad), no clases grupales. Sin superposiciones para el mismo profe.
+- **Alumnos de un profe** = socios a los que les armó una rutina. Cualquier profe puede buscar entre los socios activos para armarle una nueva. El profe no ve DNI, pagos ni apto físico.
+- **Permisos de rutinas:** un profe ve todas las rutinas pero solo edita las suyas; puede duplicar una ajena (la copia es suya). El admin edita todas y las reasigna.
+- **Estados de rutina:** Borrador → Activa → Finalizada. Un socio tiene a lo sumo una Activa (índice único filtrado); activar una nueva finaliza la anterior. El socio solo ve la activa. El Borrador es el punto de entrada de la IA (Fase 8).
+- La rutina se organiza en días (A, B, C…) con días de la semana sugeridos (máscara de bits, Lunes = bit 0).
+- **Sesiones:** el socio registra cada serie (reps o segundos y peso). Registrar de nuevo el mismo día de rutina en la misma fecha reemplaza la sesión anterior.
+- **Subir carga** (`ProgresionCarga`): en las últimas `Gimnasio:SesionesParaSubirCarga` (2) sesiones de ese ejercicio de la rutina, todas las series hechas con el tope de reps (o segundos) y el mismo peso > 0.
+- Los videos son links http/https; los de YouTube se embeben con `youtube-nocookie`.
 
 ### Evolución del socio
 - Peso corporal y medidas (cintura, cadera, pecho, brazos, piernas), con fecha.

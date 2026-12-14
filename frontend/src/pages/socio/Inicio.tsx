@@ -6,6 +6,7 @@ import { diasTexto, fecha, pesos, textoSituacion, tonoSituacion } from '../../ut
 import { useCarga } from '../../utils/useCarga'
 import { AvisoEmail } from './AvisoEmail'
 import { OcupacionIndicador } from '../../components/Ocupacion'
+import { HoyTeToca } from './HoyTeToca'
 import { QrCode } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -24,11 +25,12 @@ export function SocioInicio() {
 
   return (
     <>
-      <PageHeader titulo={<>Hola, <span className="acento">{usuario?.nombre.split(' ')[0]}</span></>} subtitulo="Este es el estado de tu cuota" />
+      <PageHeader titulo={<>Hola, <span className="acento">{usuario?.nombre.split(' ')[0]}</span></>} subtitulo="Tu entrenamiento, el gimnasio y tu cuota de un vistazo" />
       <AvisoEmail />
       <Link to="/socio/qr" className="btn btn-primario btn-bloque btn-qr">
         <QrCode size={20} /> Mostrar mi QR para entrar
       </Link>
+      <HoyTeToca />
       <OcupacionIndicador />
       <Alerta>{error}</Alerta>
       {cargando && <Cargando />}

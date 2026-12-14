@@ -40,6 +40,8 @@ public class AuthService(
             throw new ReglaNegocioException(CredencialesInvalidas);
 
         var dto = await ArmarUsuarioDtoAsync(usuario);
+        if (dto.Rol == Roles.Profesor && await db.Profesores.AnyAsync(p => p.UsuarioId == usuario.Id && !p.Activo))
+            throw new ReglaNegocioException("Tu usuario de profesor está dado de baja. Consultá con la administración.");
         var (token, expira) = tokenService.Generar(dto.Id, dto.Email, dto.Nombre, dto.Rol, dto.SocioId);
         return new LoginResponse(token, expira, dto);
     }
@@ -121,11 +123,15 @@ public class AuthService(
             .Select(s => new { s.Id, s.Nombre, s.Apellido })
             .FirstOrDefaultAsync();
 
-        var nombre = socio is not null ? $"{socio.Nombre} {socio.Apellido}" : rol;
+        var profesor = socio is null
+            ? await db.Profesores.AsNoTracking().Where(p => p.UsuarioId == usuario.Id).Select(p => p.Nombre + " " + p.Apellido).FirstOrDefaultAsync()
+            : null;
+        var nombre = socio is not null ? $"{socio.Nombre} {socio.Apellido}" : profesor ?? rol;
         return new UsuarioDto(usuario.Id, usuario.Email!, nombre, rol, socio?.Id, usuario.EmailConfirmed);
     }
 
     private async Task<string> NombreAsync(ApplicationUser usuario) =>
         await db.Socios.Where(s => s.UsuarioId == usuario.Id).Select(s => s.Nombre).FirstOrDefaultAsync()
+        ?? await db.Profesores.Where(p => p.UsuarioId == usuario.Id).Select(p => p.Nombre).FirstOrDefaultAsync()
         ?? usuario.Email!;
 }

@@ -16,6 +16,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Asistencia> Asistencias => Set<Asistencia>();
     public DbSet<IntentoAcceso> IntentosAcceso => Set<IntentoAcceso>();
     public DbSet<Dispositivo> Dispositivos => Set<Dispositivo>();
+    public DbSet<Profesor> Profesores => Set<Profesor>();
+    public DbSet<HorarioProfesor> HorariosProfesores => Set<HorarioProfesor>();
+    public DbSet<Ejercicio> Ejercicios => Set<Ejercicio>();
+    public DbSet<Rutina> Rutinas => Set<Rutina>();
+    public DbSet<RutinaDia> RutinaDias => Set<RutinaDia>();
+    public DbSet<RutinaEjercicio> RutinaEjercicios => Set<RutinaEjercicio>();
+    public DbSet<SesionEntrenamiento> SesionesEntrenamiento => Set<SesionEntrenamiento>();
+    public DbSet<RegistroSerie> RegistrosSeries => Set<RegistroSerie>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

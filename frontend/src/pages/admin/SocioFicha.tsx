@@ -19,6 +19,7 @@ import {
 } from '../../utils/formato'
 import { mensajeError, useCarga } from '../../utils/useCarga'
 import { TarjetaAcceso } from './TarjetaAcceso'
+import { TarjetaRutinas } from './TarjetaRutinas'
 import { AnularPagoModal, AsignarPlanModal, CambiarEstadoModal, RegistrarPagoModal } from './Modales'
 
 type ModalAbierto =
@@ -115,6 +116,8 @@ export function SocioFicha() {
         </Tarjeta>
 
         <TarjetaAcceso socio={s} onSocio={socio.setDatos} />
+
+        <TarjetaRutinas socioId={id} />
 
         <Tarjeta
           titulo="Membresías y cuotas"
