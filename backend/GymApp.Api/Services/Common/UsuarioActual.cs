@@ -7,6 +7,9 @@ public interface IUsuarioActual
 {
     Guid? Id { get; }
     Guid IdRequerido { get; }
+
+    /// <summary>Id del lector de acceso, si el pedido lo hizo un dispositivo.</summary>
+    int? DispositivoId { get; }
 }
 
 public class UsuarioActual(IHttpContextAccessor accessor) : IUsuarioActual
@@ -19,6 +22,9 @@ public class UsuarioActual(IHttpContextAccessor accessor) : IUsuarioActual
             return Guid.TryParse(valor, out var id) ? id : null;
         }
     }
+
+    public int? DispositivoId =>
+        int.TryParse(accessor.HttpContext?.User.FindFirstValue("dispositivoId"), out var id) ? id : null;
 
     public Guid IdRequerido => Id ?? throw new SinPermisoException("No hay un usuario autenticado.");
 }

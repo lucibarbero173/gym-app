@@ -14,6 +14,8 @@ public interface IMiCuentaService
     Task<IReadOnlyList<MembresiaDto>> ListarMembresiasAsync();
     Task<IReadOnlyList<PagoDto>> ListarPagosAsync();
     Task ReenviarConfirmacionAsync();
+    Task<QrSocioDto> GenerarQrAsync();
+    Task<MisAsistenciasDto> ListarAsistenciasAsync();
 }
 
 public class MiCuentaService(
@@ -21,7 +23,11 @@ public class MiCuentaService(
     ISocioService socios,
     IMembresiaService membresias,
     IPagoService pagos,
-    IAuthService auth) : IMiCuentaService
+    IAuthService auth,
+    IQrTokenService qr,
+    IAccesoService acceso,
+    IAsistenciaService asistencias,
+    Microsoft.Extensions.Options.IOptions<GymApp.Api.Services.Common.GimnasioOptions> gimnasio) : IMiCuentaService
 {
     public Task<SocioDetalleDto> ObtenerPerfilAsync() => socios.ObtenerPorUsuarioAsync(usuarioActual.IdRequerido);
 
@@ -35,4 +41,15 @@ public class MiCuentaService(
         await pagos.ListarDeSocioAsync(await socios.ObtenerIdPorUsuarioAsync(usuarioActual.IdRequerido));
 
     public Task ReenviarConfirmacionAsync() => auth.ReenviarConfirmacionAsync(usuarioActual.IdRequerido);
+
+    /// <summary>QR dinámico del socio, junto con su estado de acceso (para avisarle antes de llegar si está bloqueado).</summary>
+    public async Task<QrSocioDto> GenerarQrAsync()
+    {
+        var socioId = await socios.ObtenerIdPorUsuarioAsync(usuarioActual.IdRequerido);
+        var (token, expira) = qr.Generar(socioId);
+        return new QrSocioDto(token, expira, gimnasio.Value.QrValidezSegundos, await acceso.EvaluarAsync(socioId));
+    }
+
+    public async Task<MisAsistenciasDto> ListarAsistenciasAsync() =>
+        await asistencias.ListarDeSocioAsync(await socios.ObtenerIdPorUsuarioAsync(usuarioActual.IdRequerido));
 }

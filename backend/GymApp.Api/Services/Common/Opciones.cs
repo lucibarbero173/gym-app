@@ -35,4 +35,19 @@ public class GimnasioOptions
     public string ZonaHoraria { get; set; } = "America/Argentina/Buenos_Aires";
     /// <summary>Días antes del vencimiento en que una cuota se considera "por vencer".</summary>
     public int DiasAvisoVencimiento { get; set; } = 7;
+
+    /// <summary>
+    /// Día del mes hasta el cual (inclusive) se puede pagar la cuota sin que se bloquee el acceso.
+    /// Aplica al mes en que empieza la cuota; si empieza después de ese día, se paga el día de inicio.
+    /// </summary>
+    public int DiaLimitePago { get; set; } = 10;
+
+    /// <summary>Horas después de la entrada en que la visita se cierra sola si el socio no registró la salida.</summary>
+    public int HorasMaximasEstadia { get; set; } = 3;
+
+    /// <summary>Segundos de validez del QR dinámico.</summary>
+    public int QrValidezSegundos { get; set; } = 30;
+
+    /// <summary>Capacidad del gimnasio (personas), para mostrar qué tan lleno está.</summary>
+    public int Capacidad { get; set; } = 80;
 }

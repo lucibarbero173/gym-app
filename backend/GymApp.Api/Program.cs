@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using GymApp.Api.Data;
+using GymApp.Api.Hubs;
 using GymApp.Api.Models;
 using GymApp.Api.Services;
 using GymApp.Api.Services.Common;
@@ -54,9 +55,21 @@ builder.Services
 // ---------- Autenticación JWT ----------
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, DispositivoAuthHandler>(DispositivoAuthHandler.Esquema, null)
     .AddJwtBearer(o =>
     {
         o.MapInboundClaims = false;
+        // SignalR (WebSockets) no puede mandar headers: el token viaja en la query string, solo para el hub.
+        o.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                var token = ctx.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && ctx.HttpContext.Request.Path.StartsWithSegments(OcupacionHub.Ruta))
+                    ctx.Token = token;
+                return Task.CompletedTask;
+            }
+        };
         o.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -86,7 +99,8 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(urlFront.TrimEnd('/'))
     .AllowAnyHeader()
-    .AllowAnyMethod()));
+    .AllowAnyMethod()
+    .AllowCredentials()));
 
 // ---------- Services ----------
 builder.Services.AddHttpContextAccessor();
@@ -102,6 +116,15 @@ builder.Services.AddScoped<IMembresiaService, MembresiaService>();
 builder.Services.AddScoped<IPagoService, PagoService>();
 builder.Services.AddScoped<IResumenService, ResumenService>();
 builder.Services.AddScoped<IMiCuentaService, MiCuentaService>();
+builder.Services.AddScoped<IAsistenciaService, AsistenciaService>();
+builder.Services.AddScoped<IAccesoService, AccesoService>();
+builder.Services.AddScoped<IAccesoNotificador, AccesoNotificador>();
+builder.Services.AddScoped<IDispositivoService, DispositivoService>();
+builder.Services.AddSingleton<IQrTokenService, QrTokenService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSignalR()
+    .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddHostedService<CierreAsistenciasBackgroundService>();
 
 if (string.IsNullOrWhiteSpace(config[$"{EmailOptions.Seccion}:Usuario"]))
     builder.Services.AddScoped<IEmailService, LogEmailService>();
@@ -136,6 +159,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
+app.MapHub<OcupacionHub>(OcupacionHub.Ruta);
 
 await DbSeeder.SeedAsync(app.Services);
 

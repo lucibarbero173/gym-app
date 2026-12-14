@@ -10,6 +10,9 @@ public interface IReloj
 
     /// <summary>Convierte un día calendario del gimnasio al instante UTC en que empieza.</summary>
     DateTime InicioDelDiaUtc(DateOnly fecha);
+
+    /// <summary>Convierte un instante UTC a la hora local del gimnasio.</summary>
+    DateTime ALocal(DateTime utc);
 }
 
 public class Reloj(IOptions<GimnasioOptions> opciones) : IReloj
@@ -19,6 +22,8 @@ public class Reloj(IOptions<GimnasioOptions> opciones) : IReloj
     public DateTime AhoraUtc => DateTime.UtcNow;
 
     public DateOnly Hoy => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, _zona));
+
+    public DateTime ALocal(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _zona);
 
     public DateTime InicioDelDiaUtc(DateOnly fecha) =>
         TimeZoneInfo.ConvertTimeToUtc(fecha.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified), _zona);

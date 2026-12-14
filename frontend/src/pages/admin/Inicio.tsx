@@ -1,3 +1,4 @@
+import { AdentroAhoraTile } from './AdentroAhoraTile'
 import { AlertTriangle, CalendarClock, CircleDollarSign, Hourglass, PauseCircle, Users, Wallet } from 'lucide-react'
 import { resumenApi } from '../../api/resumen'
 import type { EvolucionMes } from '../../api/tipos'
@@ -40,6 +41,7 @@ export function AdminInicio() {
       {resumen.cargando && !r && <Cargando />}
       {r && (
         <div className="grilla-stats">
+          <AdentroAhoraTile />
           <StatTile titulo="Socios activos" valor={r.sociosActivos} icono={Users} to="/admin/socios?estado=Activo"
             detalle={serie ? `${serie[serie.length - 1].sociosNuevos} altas este mes` : undefined} />
           <StatTile titulo="Cobrado este mes" valor={pesos(r.cobradoMes)} icono={Wallet} to="/admin/pagos" detalle={variacion(serie, 'cobrado')} />

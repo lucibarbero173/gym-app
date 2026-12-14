@@ -26,6 +26,9 @@ public class Socio
 
     public ContactoEmergencia ContactoEmergencia { get; set; } = new();
 
+    /// <summary>Vencimiento del certificado de aptitud física. Null = no cargado (el archivo se suma en la Fase 4).</summary>
+    public DateOnly? AptoFisicoVencimiento { get; set; }
+
     public List<Membresia> Membresias { get; set; } = [];
 }
 

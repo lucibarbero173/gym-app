@@ -31,11 +31,17 @@ export const claveSesion = CLAVE_SESION
 
 type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-async function request<T>(metodo: Metodo, ruta: string, body?: unknown): Promise<T> {
+/** Token de un lector de acceso (kiosco). Si se pasa, se usa en lugar de la sesión del usuario. */
+interface Opciones {
+  dispositivo?: string
+}
+
+async function request<T>(metodo: Metodo, ruta: string, body?: unknown, opciones: Opciones = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  const token = leerToken()
+  const token = opciones.dispositivo ? null : leerToken()
   if (token) headers.Authorization = `Bearer ${token}`
+  if (opciones.dispositivo) headers['X-Dispositivo-Token'] = opciones.dispositivo
 
   let resp: Response
   try {
@@ -48,6 +54,9 @@ async function request<T>(metodo: Metodo, ruta: string, body?: unknown): Promise
     throw new ApiError(0, 'No se pudo conectar con el servidor. Revisá tu conexión.')
   }
 
+  if (resp.status === 401 && opciones.dispositivo) {
+    throw new ApiError(401, 'Este lector no está vinculado o fue desactivado.')
+  }
   if (resp.status === 401 && token) {
     alExpirarSesion?.()
     throw new ApiError(401, 'Tu sesión venció. Volvé a ingresar.')
@@ -82,6 +91,15 @@ async function aError(resp: Response): Promise<ApiError> {
   const titulo = data?.title && !/^(Forbidden|Not Found|Unauthorized|Too Many Requests)$/.test(data.title) ? data.title : undefined
   return new ApiError(resp.status, titulo ?? porDefecto[resp.status] ?? 'Ocurrió un error.')
 }
+
+/** URL base del servidor (sin /api), para SignalR. */
+export const SERVIDOR = BASE_URL.replace(/\/api$/, '')
+
+/** Llamadas de un lector de acceso, autenticado con su token de dispositivo. */
+export const apiDispositivo = (token: string) => ({
+  get: <T>(ruta: string) => request<T>('GET', ruta, undefined, { dispositivo: token }),
+  post: <T>(ruta: string, body?: unknown) => request<T>('POST', ruta, body ?? {}, { dispositivo: token }),
+})
 
 export const api = {
   get: <T>(ruta: string) => request<T>('GET', ruta),

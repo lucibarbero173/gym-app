@@ -13,6 +13,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Membresia> Membresias => Set<Membresia>();
     public DbSet<Pago> Pagos => Set<Pago>();
     public DbSet<Historial> Historial => Set<Historial>();
+    public DbSet<Asistencia> Asistencias => Set<Asistencia>();
+    public DbSet<IntentoAcceso> IntentosAcceso => Set<IntentoAcceso>();
+    public DbSet<Dispositivo> Dispositivos => Set<Dispositivo>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

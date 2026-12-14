@@ -62,3 +62,11 @@ export function diasTexto(dias: number): string {
   if (dias === 0) return 'Vence hoy'
   return `Vence en ${dias} ${dias === 1 ? 'día' : 'días'}`
 }
+
+/** 95 → "1 h 35 min" */
+export function duracion(minutos: number | null): string {
+  if (minutos === null) return '—'
+  const h = Math.floor(minutos / 60)
+  const m = minutos % 60
+  return h > 0 ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`
+}

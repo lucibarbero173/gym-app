@@ -11,7 +11,10 @@ import { ConfirmarEmail } from './pages/ConfirmarEmail'
 import { Login } from './pages/Login'
 import { OlvidePassword } from './pages/OlvidePassword'
 import { RestablecerPassword } from './pages/RestablecerPassword'
+import { Kiosco } from './pages/Kiosco'
+import { Asistencias } from './pages/admin/Asistencias'
 import { Cuotas } from './pages/admin/Cuotas'
+import { Dispositivos } from './pages/admin/Dispositivos'
 import { AdminInicio } from './pages/admin/Inicio'
 import { Pagos } from './pages/admin/Pagos'
 import { Planes } from './pages/admin/Planes'
@@ -20,6 +23,8 @@ import { SocioForm } from './pages/admin/SocioForm'
 import { Socios } from './pages/admin/Socios'
 import { ProfesorInicio } from './pages/profesor/Inicio'
 import { SocioInicio } from './pages/socio/Inicio'
+import { MisAsistencias } from './pages/socio/MisAsistencias'
+import { MiQr } from './pages/socio/MiQr'
 import { MisDatos } from './pages/socio/MisDatos'
 import { MisPagos } from './pages/socio/MisPagos'
 
@@ -39,6 +44,7 @@ export default function App() {
           <Route path="/olvide-password" element={<OlvidePassword />} />
           <Route path="/restablecer-password" element={<RestablecerPassword />} />
           <Route path="/confirmar-email" element={<ConfirmarEmail />} />
+          <Route path="/kiosco" element={<Kiosco />} />
 
           <Route element={<RequireRole rol="Administrador" />}>
             <Route path="/admin" element={<AdminLayout />}>
@@ -49,6 +55,8 @@ export default function App() {
               <Route path="socios/:id/editar" element={<SocioForm />} />
               <Route path="cuotas" element={<Cuotas />} />
               <Route path="pagos" element={<Pagos />} />
+              <Route path="asistencias" element={<Asistencias />} />
+              <Route path="dispositivos" element={<Dispositivos />} />
               <Route path="planes" element={<Planes />} />
               <Route path="cuenta" element={<MiCuenta />} />
             </Route>
@@ -64,6 +72,8 @@ export default function App() {
           <Route element={<RequireRole rol="Socio" />}>
             <Route path="/socio" element={<SocioLayout />}>
               <Route index element={<SocioInicio />} />
+              <Route path="qr" element={<MiQr />} />
+              <Route path="asistencias" element={<MisAsistencias />} />
               <Route path="pagos" element={<MisPagos />} />
               <Route path="datos" element={<MisDatos />} />
             </Route>

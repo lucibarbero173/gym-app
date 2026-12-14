@@ -5,6 +5,9 @@ import { Alerta, Badge, Cargando, PageHeader, Tarjeta } from '../../components/u
 import { diasTexto, fecha, pesos, textoSituacion, tonoSituacion } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 import { AvisoEmail } from './AvisoEmail'
+import { OcupacionIndicador } from '../../components/Ocupacion'
+import { QrCode } from 'lucide-react'
+import { Link } from 'react-router'
 
 export function SocioInicio() {
   const { usuario } = useAuth()
@@ -23,6 +26,10 @@ export function SocioInicio() {
     <>
       <PageHeader titulo={<>Hola, <span className="acento">{usuario?.nombre.split(' ')[0]}</span></>} subtitulo="Este es el estado de tu cuota" />
       <AvisoEmail />
+      <Link to="/socio/qr" className="btn btn-primario btn-bloque btn-qr">
+        <QrCode size={20} /> Mostrar mi QR para entrar
+      </Link>
+      <OcupacionIndicador />
       <Alerta>{error}</Alerta>
       {cargando && <Cargando />}
       {!cargando && datos && (

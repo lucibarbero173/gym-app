@@ -26,6 +26,13 @@ public class MiCuentaController(IMiCuentaService miCuenta) : ControllerBase
     [HttpGet("pagos")]
     public async Task<ActionResult<IReadOnlyList<PagoDto>>> ListarPagos() => Ok(await miCuenta.ListarPagosAsync());
 
+    /// <summary>QR dinámico para entrar (vale pocos segundos y se usa una sola vez).</summary>
+    [HttpGet("qr")]
+    public async Task<ActionResult<QrSocioDto>> Qr() => Ok(await miCuenta.GenerarQrAsync());
+
+    [HttpGet("asistencias")]
+    public async Task<ActionResult<MisAsistenciasDto>> Asistencias() => Ok(await miCuenta.ListarAsistenciasAsync());
+
     [HttpPost("reenviar-confirmacion")]
     public async Task<IActionResult> ReenviarConfirmacion()
     {

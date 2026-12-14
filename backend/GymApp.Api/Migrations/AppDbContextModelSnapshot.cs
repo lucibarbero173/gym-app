@@ -89,6 +89,93 @@ namespace GymApp.Api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.Asistencia", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("DispositivoId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FechaEntrada")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FechaSalida")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MembresiaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Metodo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid?>("RegistradoPorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("SalidaAutomatica")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispositivoId");
+
+                    b.HasIndex("FechaEntrada");
+
+                    b.HasIndex("FechaSalida")
+                        .HasFilter("\"FechaSalida\" IS NULL");
+
+                    b.HasIndex("MembresiaId");
+
+                    b.HasIndex("RegistradoPorId");
+
+                    b.HasIndex("SocioId", "FechaEntrada");
+
+                    b.ToTable("Asistencias", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Dispositivo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("FechaAlta")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UltimaConexion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("Dispositivos", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Historial", b =>
                 {
                     b.Property<long>("Id")
@@ -137,6 +224,48 @@ namespace GymApp.Api.Migrations
                     b.HasIndex("SocioId", "Fecha");
 
                     b.ToTable("Historial", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.IntentoAcceso", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("DispositivoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DniIngresado")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metodo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Motivos")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispositivoId");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("SocioId");
+
+                    b.ToTable("IntentosAcceso", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Membresia", b =>
@@ -278,6 +407,9 @@ namespace GymApp.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly?>("AptoFisicoVencimiento")
+                        .HasColumnType("date");
 
                     b.Property<string>("Dni")
                         .IsRequired()
@@ -467,6 +599,38 @@ namespace GymApp.Api.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.Asistencia", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Dispositivo", "Dispositivo")
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GymApp.Api.Models.Membresia", "Membresia")
+                        .WithMany()
+                        .HasForeignKey("MembresiaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GymApp.Api.Models.ApplicationUser", "RegistradoPor")
+                        .WithMany()
+                        .HasForeignKey("RegistradoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dispositivo");
+
+                    b.Navigation("Membresia");
+
+                    b.Navigation("RegistradoPor");
+
+                    b.Navigation("Socio");
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Historial", b =>
                 {
                     b.HasOne("GymApp.Api.Models.Socio", "Socio")
@@ -482,6 +646,23 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.IntentoAcceso", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Dispositivo", "Dispositivo")
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Dispositivo");
+
+                    b.Navigation("Socio");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Membresia", b =>

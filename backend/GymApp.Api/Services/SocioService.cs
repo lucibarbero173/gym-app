@@ -16,6 +16,7 @@ public interface ISocioService
     Task<SocioDetalleDto> EditarAsync(int id, EditarSocioRequest request);
     Task<SocioDetalleDto> CambiarEstadoAsync(int id, CambiarEstadoSocioRequest request);
     Task ReenviarConfirmacionAsync(int id);
+    Task<SocioDetalleDto> CambiarAptoAsync(int id, DateOnly? vencimiento);
 
     Task<SocioDetalleDto> ObtenerPorUsuarioAsync(Guid usuarioId);
     Task<SocioDetalleDto> EditarMiPerfilAsync(Guid usuarioId, EditarMiPerfilRequest request);
@@ -206,6 +207,23 @@ public class SocioService(
         return ADetalle(socio);
     }
 
+    public async Task<SocioDetalleDto> CambiarAptoAsync(int id, DateOnly? vencimiento)
+    {
+        var socio = await db.Socios.Include(s => s.Usuario).FirstOrDefaultAsync(s => s.Id == id)
+            ?? throw new NoEncontradoException("El socio no existe.");
+        if (vencimiento is not null && vencimiento < reloj.Hoy.AddYears(-5))
+            throw new ReglaNegocioException("La fecha de vencimiento del apto no es válida.");
+
+        var antes = socio.AptoFisicoVencimiento?.ToString("dd/MM/yyyy") ?? "sin cargar";
+        var despues = vencimiento?.ToString("dd/MM/yyyy") ?? "sin cargar";
+        if (antes == despues) return ADetalle(socio);
+
+        socio.AptoFisicoVencimiento = vencimiento;
+        historial.Registrar(nameof(Socio), socio.Id, "AptoFisico", $"Vencimiento del apto físico: {antes} → {despues}.", socio.Id);
+        await db.SaveChangesAsync();
+        return ADetalle(socio);
+    }
+
     public async Task ReenviarConfirmacionAsync(int id)
     {
         var usuarioId = await db.Socios.Where(s => s.Id == id).Select(s => (Guid?)s.UsuarioId).FirstOrDefaultAsync()
@@ -282,5 +300,6 @@ public class SocioService(
     private static SocioDetalleDto ADetalle(Socio s) => new(
         s.Id, s.Nombre, s.Apellido, s.Dni, s.Usuario.Email!, s.Usuario.EmailConfirmed, s.Telefono, s.FechaNacimiento,
         s.Estado, s.FechaInscripcion,
-        new ContactoEmergenciaDto(s.ContactoEmergencia.Nombre, s.ContactoEmergencia.Telefono, s.ContactoEmergencia.Vinculo));
+        new ContactoEmergenciaDto(s.ContactoEmergencia.Nombre, s.ContactoEmergencia.Telefono, s.ContactoEmergencia.Vinculo),
+        s.AptoFisicoVencimiento);
 }

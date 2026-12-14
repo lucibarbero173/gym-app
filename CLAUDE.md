@@ -70,6 +70,15 @@ Importe, fecha, medio de pago (efectivo, transferencia, tarjeta, Mercado Pago) y
 - Registra la hora de entrada y la de salida, y guarda el historial de visitas.
 - Muestra en tiempo real cuántas personas hay adentro (SignalR) y los horarios más concurridos.
 
+Decisiones de implementación (Fase 2):
+- **Lectores sin persona:** no hay rol Recepción. Cada lector (tablet, PC con lector QR USB o webcam) es un `Dispositivo` que el admin da de alta; se vincula una vez abriendo `/kiosco?vincular=TOKEN` y después se autentica con el header `X-Dispositivo-Token` (esquema `Dispositivo`, en la base solo se guarda el hash SHA-256). Puede usar `POST /api/acceso/qr`, `POST /api/acceso/dni` y `GET /api/acceso/ocupacion`, nada más.
+- **QR:** `LD1.{socioId}.{expUnix}.{nonce}.{firma}` con HMAC (clave derivada de `Jwt:Key`), válido `Gimnasio:QrValidezSegundos` (30 s) y de un solo uso.
+- **Deuda:** una cuota impaga se puede pagar hasta el día `Gimnasio:DiaLimitePago` (10) inclusive del mes en que empieza; si empieza después de ese día, el límite es la fecha de inicio. Pasado el límite con saldo > 0, se bloquea. Antes, solo se avisa.
+- **Apto físico** (`Socio.AptoFisicoVencimiento`): sin cargar, deja pasar con aviso; cargado y vencido, bloquea.
+- **Salida:** volver a escanear con una asistencia abierta registra la salida. Si no, `CierreAsistenciasBackgroundService` la cierra sola a las `Gimnasio:HorasMaximasEstadia` (3) horas.
+- Los rechazos quedan en `IntentoAcceso`. El ingreso manual (solo admin) saltea las reglas, pide motivo y queda en el Historial.
+- Hub SignalR `/hubs/ocupacion` (requiere usuario logueado): evento `ocupacion` para todos y `acceso` solo para el grupo `admins`.
+
 ### Aptitud física
 Certificado médico de aptitud física (archivo) con su fecha de vencimiento.
 

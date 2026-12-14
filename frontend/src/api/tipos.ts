@@ -63,6 +63,7 @@ export interface SocioDetalle {
   estado: EstadoSocio
   fechaInscripcion: string
   contactoEmergencia: ContactoEmergencia
+  aptoFisicoVencimiento: FechaISO | null
 }
 
 export interface GuardarSocio {
@@ -161,4 +162,91 @@ export interface EvolucionMes {
   cobrado: number
   sociosActivos: number
   sociosNuevos: number
+}
+
+// ---------- Fase 2: acceso ----------
+
+export type MetodoAcceso = 'QR' | 'DNI' | 'Manual'
+export type TipoResultadoAcceso = 'Entrada' | 'Salida' | 'Rechazado'
+
+export interface EvaluacionAcceso {
+  permitido: boolean
+  motivos: string[]
+  avisos: string[]
+  planNombre: string | null
+  vencimiento: FechaISO | null
+  diasRestantes: number | null
+  accesosUsados: number | null
+  accesosTotales: number | null
+}
+
+export interface ResultadoAcceso {
+  tipo: TipoResultadoAcceso
+  permitido: boolean
+  socioNombre: string | null
+  motivos: string[]
+  avisos: string[]
+  evaluacion: EvaluacionAcceso | null
+  adentro: number
+}
+
+export interface Ocupacion {
+  adentro: number
+  capacidad: number
+}
+
+export interface QrSocio {
+  token: string
+  expiraUtc: string
+  validezSegundos: number
+  estado: EvaluacionAcceso
+}
+
+export interface Asistencia {
+  id: number
+  socioId: number
+  socioNombre: string
+  socioDni: string
+  fechaEntrada: string
+  fechaSalida: string | null
+  salidaAutomatica: boolean
+  metodo: MetodoAcceso
+  dispositivo: string | null
+  minutosAdentro: number | null
+}
+
+export interface IntentoAcceso {
+  id: number
+  fecha: string
+  metodo: MetodoAcceso
+  socioId: number | null
+  socioNombre: string | null
+  dniIngresado: string | null
+  dispositivo: string | null
+  motivos: string
+}
+
+export interface MisAsistencias {
+  visitasEsteMes: number
+  accesosUsados: number | null
+  accesosTotales: number | null
+  items: Asistencia[]
+}
+
+export interface Concurrencia {
+  semanas: number
+  celdas: { diaSemana: number; hora: number; promedio: number }[]
+}
+
+export interface Dispositivo {
+  id: number
+  nombre: string
+  activo: boolean
+  fechaAlta: string
+  ultimaConexion: string | null
+}
+
+export interface DispositivoCreado {
+  dispositivo: Dispositivo
+  token: string
 }

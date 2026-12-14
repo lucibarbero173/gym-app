@@ -9,6 +9,8 @@ export interface ItemNav {
   texto: string
   icono: LucideIcon
   end?: boolean
+  /** Botón central resaltado en la navegación inferior (por ejemplo, el QR). */
+  destacado?: boolean
 }
 
 /**
@@ -77,9 +79,11 @@ export function Shell({
 
       {navInferior && (
         <nav className="nav-inferior">
-          {items.map(({ to, texto, icono: Icono, end }) => (
-            <NavLink key={to} to={to} end={end}>
-              <Icono size={22} />
+          {items.map(({ to, texto, icono: Icono, end, destacado }) => (
+            <NavLink key={to} to={to} end={end} className={destacado ? 'nav-destacado' : undefined}>
+              <span className="nav-icono">
+                <Icono size={destacado ? 26 : 22} />
+              </span>
               {texto}
             </NavLink>
           ))}

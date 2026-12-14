@@ -9,7 +9,8 @@ namespace GymApp.Api.Controllers;
 [ApiController]
 [Route("api/socios")]
 [Authorize(Roles = Roles.Administrador)]
-public class SociosController(ISocioService socios, IMembresiaService membresias, IPagoService pagos) : ControllerBase
+public class SociosController(
+    ISocioService socios, IMembresiaService membresias, IPagoService pagos, IAsistenciaService asistencias, IAccesoService acceso) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<PaginaDto<SocioListadoDto>>> Listar(
@@ -35,6 +36,18 @@ public class SociosController(ISocioService socios, IMembresiaService membresias
     [HttpPatch("{id:int}/estado")]
     public async Task<ActionResult<SocioDetalleDto>> CambiarEstado(int id, CambiarEstadoSocioRequest request) =>
         Ok(await socios.CambiarEstadoAsync(id, request));
+
+    [HttpPut("{id:int}/apto")]
+    public async Task<ActionResult<SocioDetalleDto>> CambiarApto(int id, CambiarAptoRequest request) =>
+        Ok(await socios.CambiarAptoAsync(id, request.Vencimiento));
+
+    [HttpGet("{id:int}/asistencias")]
+    public async Task<ActionResult<PaginaDto<AsistenciaDto>>> ListarAsistencias(int id, [FromQuery] int pagina = 1) =>
+        Ok(await asistencias.ListarAsync(null, null, id, pagina, 20));
+
+    /// <summary>Si hoy podría entrar y por qué no.</summary>
+    [HttpGet("{id:int}/acceso")]
+    public async Task<ActionResult<EvaluacionAccesoDto>> EvaluarAcceso(int id) => Ok(await acceso.EvaluarAsync(id));
 
     [HttpPost("{id:int}/reenviar-confirmacion")]
     public async Task<IActionResult> ReenviarConfirmacion(int id)
