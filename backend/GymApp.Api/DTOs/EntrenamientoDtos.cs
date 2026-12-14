@@ -123,7 +123,9 @@ public record AlumnoDto(
     DateTime? UltimaVisita,
     IReadOnlyList<RutinaListadoDto> Rutinas,
     IReadOnlyList<SesionDto> UltimasSesiones,
-    IReadOnlyList<SugerenciaCargaDto> Sugerencias);
+    IReadOnlyList<SugerenciaCargaDto> Sugerencias,
+    /// <summary>True si es mi alumno y compartió sus fotos de progreso conmigo.</summary>
+    bool FotosCompartidas);
 
 // ---------- Sesiones de entrenamiento (socio) ----------
 

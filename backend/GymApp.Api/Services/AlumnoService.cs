@@ -111,7 +111,8 @@ public class AlumnoService(
             socio.Id, socio.Nombre, socio.Apellido, Edad(socio.FechaNacimiento, hoy), socio.Usuario.Email!, socio.Telefono,
             new ContactoEmergenciaDto(c.Nombre, c.Telefono, c.Vinculo), socio.Estado, esMio,
             visitas?.Adentro ?? false, visitas?.DelMes ?? 0, visitas?.Ultima,
-            rutinas, await entrenamiento.ListarSesionesAsync(socioId, 10), sugerencias);
+            rutinas, await entrenamiento.ListarSesionesAsync(socioId, 10), sugerencias,
+            esMio && socio.CompartirFotosConProfesores);
     }
 
     public async Task<ResumenProfesorDto> ResumenAsync()

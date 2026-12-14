@@ -41,6 +41,7 @@ const Dispositivos = perezoso(() => import('./pages/admin/Dispositivos'), 'Dispo
 const ProfesorInicio = perezoso(() => import('./pages/profesor/Inicio'), 'ProfesorInicio')
 const MiQr = perezoso(() => import('./pages/socio/MiQr'), 'MiQr')
 const MisAsistencias = perezoso(() => import('./pages/socio/MisAsistencias'), 'MisAsistencias')
+const Evolucion = perezoso(() => import('./pages/socio/Evolucion'), 'Evolucion')
 
 function Raiz() {
   const { usuario } = useAuth()
@@ -101,6 +102,7 @@ export default function App() {
               <Route path="entrenar/:diaId" element={<Entrenar />} />
               <Route path="progreso" element={<MiProgreso />} />
               <Route path="asistencias" element={<MisAsistencias />} />
+              <Route path="evolucion" element={<Evolucion />} />
               <Route path="pagos" element={<MisPagos />} />
               <Route path="datos" element={<MisDatos />} />
             </Route>

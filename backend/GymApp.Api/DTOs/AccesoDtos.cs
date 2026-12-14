@@ -64,7 +64,6 @@ public record CeldaConcurrenciaDto(int DiaSemana, int Hora, double Promedio);
 
 public record ConcurrenciaDto(int Semanas, IReadOnlyList<CeldaConcurrenciaDto> Celdas);
 
-public record CambiarAptoRequest(DateOnly? Vencimiento);
 
 // ----- Dispositivos -----
 

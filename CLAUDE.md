@@ -83,6 +83,10 @@ Decisiones de implementación (Fase 2):
 ### Aptitud física
 Certificado médico de aptitud física (archivo) con su fecha de vencimiento.
 
+Decisiones de implementación (Fase 4):
+- El socio sube el certificado (PDF o foto) desde la app y queda **Pendiente**; el admin lo ve, lo aprueba (puede corregir la fecha) o lo rechaza con un motivo que ve el socio. El admin también puede cargarlo directo en recepción (queda Aprobado). Un pendiente nuevo reemplaza al anterior.
+- Solo al aprobarse cambia `Socio.AptoFisicoVencimiento` (el que usa el control de acceso): toma el vencimiento más lejano de los aprobados. Ya no hay forma de cargar la fecha sin certificado.
+
 ### Rutinas
 - Rutina: profesor asignado, socio, objetivo, fechas y días de la semana.
 - Por cada ejercicio: series, repeticiones, peso sugerido, descanso y link a un video demostrativo.
@@ -105,8 +109,19 @@ Decisiones de implementación (Fase 3):
 - Fotos de progreso **privadas**: se guardan fuera de `wwwroot` y solo se sirven por un endpoint autorizado al propio socio.
 - Comparación mensual y gráficos de evolución.
 
+Decisiones de implementación (Fase 4):
+- **Mediciones:** una por día (guardar otra el mismo día la reemplaza), todos los campos opcionales pero al menos uno. Brazo y pierna: un valor cada uno. La comparación mensual usa el último valor de cada medida en el mes.
+- **Archivos privados** (`IAlmacenamientoArchivos`): carpeta `Almacenamiento:Ruta` (por defecto `App_Data/privado`, fuera de wwwroot y en .gitignore), claves armadas por el servidor, máximo `Almacenamiento:MaximoMb` (10). Se sirven solo por endpoints autorizados con `Cache-Control: private, no-store`; el front los baja con el token y los muestra como blob.
+- **Fotos:** se re-codifican a JPEG con SkiaSharp (`IProcesadorImagenes`): se enderezan según el EXIF y se descartan todos los metadatos (GPS incluido). Se guarda la foto (1600 px) y una miniatura. Se borran de verdad (excepción al borrado lógico). Al publicar en Linux hay que sumar el paquete `SkiaSharp.NativeAssets.Linux.NoDependencies`.
+- **Compartir fotos:** interruptor general `Socio.CompartirFotosConProfesores` (apagado por defecto). Con él prendido las ven solo los profes que le armaron una rutina (`/api/alumnos/{id}/fotos`, rol Profesor). El admin nunca ve fotos ni medidas.
+
 ### Dashboard del socio
 Días entrenados en el mes, calorías estimadas (fórmula MET según la duración; mostrarlo siempre como *estimación*), progreso físico, próximo vencimiento de la cuota y objetivos alcanzados.
+
+Decisiones de implementación (Fase 4):
+- **Días entrenados:** días (en la zona del gimnasio) con una asistencia o una sesión de entrenamiento registrada. Se compara con el mes anterior hasta el mismo día.
+- **Calorías:** `Gimnasio:MetEntrenamiento` (5) × kg × horas de cada visita (entrada→salida, tope `HorasMaximasEstadia`; si la cerró el sistema cuenta `MinutosVisitaSinSalida`). Con el último peso cargado; si no hay, `PesoReferenciaKg` y se aclara.
+- **Objetivos** (`ObjetivoSocio`, uno activo por tipo): peso meta (bajar o subir según el peso al fijarla; requiere un peso cargado; se marca alcanzado al guardar una medición que llega) y días por semana (semanas de lunes a domingo, se calcula). Los alcanzados quedan como logros; las medallas son de la Fase 7.
 
 ### Gamificación
 - Puntos por asistencia, rachas de entrenamiento, medallas o insignias por objetivos (por ejemplo, 12 asistencias en el mes) y ranking mensual.

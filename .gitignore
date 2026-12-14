@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Archivos privados de los socios (fotos de progreso, certificados médicos)
+**/App_Data/

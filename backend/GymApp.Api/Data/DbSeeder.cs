@@ -113,6 +113,7 @@ public static class DbSeeder
         }
 
         await SembrarRutinaDeEjemploAsync(db, logger);
+        await SembrarMedicionesDeEjemploAsync(db, logger);
     }
 
     /// <summary>Biblioteca inicial con ejercicios comunes (sin videos: los carga el gimnasio).</summary>
@@ -185,6 +186,45 @@ public static class DbSeeder
         });
         await db.SaveChangesAsync();
         logger.LogInformation("Rutina de ejemplo creada para socio@gym.local");
+    }
+
+    /// <summary>Cuatro meses de peso y medidas para el socio de prueba, para ver los gráficos de evolución.</summary>
+    private static async Task SembrarMedicionesDeEjemploAsync(AppDbContext db, ILogger logger)
+    {
+        var socio = await db.Socios.FirstOrDefaultAsync(s => s.Usuario.Email == "socio@gym.local");
+        if (socio is null || await db.MedicionesCorporales.AnyAsync(m => m.SocioId == socio.Id)) return;
+
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+        var ahora = DateTime.UtcNow;
+        decimal[] pesos = [84.0m, 83.4m, 82.9m, 82.1m, 81.6m, 81.2m, 80.5m, 80.1m];
+        for (var i = 0; i < pesos.Length; i++)
+        {
+            var semanasAtras = (pesos.Length - 1 - i) * 2;
+            var completa = i % 2 == 0; // las medidas, cada 4 semanas; el peso, cada 2
+            db.MedicionesCorporales.Add(new MedicionCorporal
+            {
+                SocioId = socio.Id,
+                Fecha = hoy.AddDays(-semanasAtras * 7 - 1),
+                Peso = pesos[i],
+                Cintura = completa ? 94m - i * 0.8m : null,
+                Cadera = completa ? 102m - i * 0.4m : null,
+                Pecho = completa ? 104m + i * 0.2m : null,
+                Brazo = completa ? 35m + i * 0.15m : null,
+                Pierna = completa ? 58m + i * 0.1m : null,
+                FechaRegistro = ahora
+            });
+        }
+
+        db.ObjetivosSocios.Add(new ObjetivoSocio
+        {
+            SocioId = socio.Id, Tipo = TipoObjetivo.PesoCorporal, Valor = 78m, ValorInicial = 84m, FechaInicio = hoy.AddDays(-99)
+        });
+        db.ObjetivosSocios.Add(new ObjetivoSocio
+        {
+            SocioId = socio.Id, Tipo = TipoObjetivo.DiasPorSemana, Valor = 3m, FechaInicio = hoy.AddDays(-99)
+        });
+        await db.SaveChangesAsync();
+        logger.LogInformation("Mediciones y objetivos de ejemplo creados para socio@gym.local");
     }
 
     private static async Task<ApplicationUser?> CrearUsuarioAsync(

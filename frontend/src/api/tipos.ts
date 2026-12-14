@@ -434,6 +434,8 @@ export interface Alumno {
   rutinas: RutinaListado[]
   ultimasSesiones: Sesion[]
   sugerencias: SugerenciaCarga[]
+  /** Es mi alumno y compartió sus fotos de progreso conmigo. */
+  fotosCompartidas: boolean
 }
 
 export interface ResumenProfesor {
@@ -491,4 +493,91 @@ export interface ProgresoEjercicio {
   ejercicioId: number
   ejercicio: string
   puntos: { fecha: FechaISO; pesoMaximo: number | null; repeticionesTotales: number; volumen: number; series: number }[]
+}
+
+// ---------- Fase 4: evolución, fotos, aptitud física y dashboard ----------
+
+export type CampoMedida = 'peso' | 'cintura' | 'cadera' | 'pecho' | 'brazo' | 'pierna'
+
+export interface Medicion {
+  id: number
+  fecha: FechaISO
+  peso: number | null
+  cintura: number | null
+  cadera: number | null
+  pecho: number | null
+  brazo: number | null
+  pierna: number | null
+  nota: string | null
+}
+
+export type GuardarMedicion = Omit<Medicion, 'id'>
+
+export interface MesEvolucion extends Record<CampoMedida, number | null> {
+  anio: number
+  mes: number
+  mediciones: number
+}
+
+export interface Evolucion {
+  mediciones: Medicion[]
+  meses: MesEvolucion[]
+}
+
+export type PoseFoto = 'Frente' | 'Perfil' | 'Espalda'
+
+export interface Foto {
+  id: number
+  fecha: FechaISO
+  pose: PoseFoto
+  ancho: number
+  alto: number
+}
+
+export type EstadoCertificado = 'Pendiente' | 'Aprobado' | 'Rechazado'
+export type SituacionApto = 'SinCargar' | 'Vigente' | 'PorVencer' | 'Vencido'
+
+export interface Certificado {
+  id: number
+  vencimiento: FechaISO
+  estado: EstadoCertificado
+  esPdf: boolean
+  fechaSubida: string
+  subidoPorSocio: boolean
+  fechaRevision: string | null
+  motivoRechazo: string | null
+}
+
+export interface CertificadoPendiente {
+  id: number
+  socioId: number
+  socio: string
+  vencimiento: FechaISO
+  esPdf: boolean
+  fechaSubida: string
+}
+
+export interface Apto {
+  situacion: SituacionApto
+  vencimiento: FechaISO | null
+  pendiente: Certificado | null
+  certificados: Certificado[]
+}
+
+export interface Objetivos {
+  peso: { meta: number; inicial: number; actual: number | null; porcentaje: number; desde: FechaISO; alcanzado: FechaISO | null } | null
+  dias: { meta: number; estaSemana: number; semanasCumplidasMes: number; semanasMes: number } | null
+  logros: { descripcion: string; fecha: FechaISO }[]
+}
+
+export interface DashboardSocio {
+  diasEntrenadosMes: number
+  diasEntrenadosMesAnterior: number
+  diasDelMes: FechaISO[]
+  minutosMes: number
+  caloriasEstimadas: number
+  caloriasConPesoReferencia: boolean
+  peso: { actual: number; fecha: FechaISO; diferencia: number | null; comparadoCon: FechaISO | null } | null
+  apto: Apto
+  objetivos: Objetivos
 }

@@ -1,4 +1,5 @@
 import { AdentroAhoraTile } from './AdentroAhoraTile'
+import { AptosPendientes } from './AptosPendientes'
 import { AlertTriangle, CalendarClock, CircleDollarSign, Hourglass, PauseCircle, Users, Wallet } from 'lucide-react'
 import { resumenApi } from '../../api/resumen'
 import type { EvolucionMes } from '../../api/tipos'
@@ -56,6 +57,7 @@ export function AdminInicio() {
           <StatTile titulo="Suspendidos" valor={r.sociosSuspendidos} icono={PauseCircle} to="/admin/socios?estado=Suspendido" />
         </div>
       )}
+      <AptosPendientes />
       {serie && (
         <Suspense fallback={<Cargando texto="Cargando gráficos…" />}>
         <div className="grilla-graficos">

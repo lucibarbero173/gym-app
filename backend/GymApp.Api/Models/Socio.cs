@@ -26,8 +26,14 @@ public class Socio
 
     public ContactoEmergencia ContactoEmergencia { get; set; } = new();
 
-    /// <summary>Vencimiento del certificado de aptitud física. Null = no cargado (el archivo se suma en la Fase 4).</summary>
+    /// <summary>
+    /// Vencimiento del último certificado de aptitud física aprobado. Null = no cargado.
+    /// Lo actualiza la aprobación de un <see cref="CertificadoAptitud"/>.
+    /// </summary>
     public DateOnly? AptoFisicoVencimiento { get; set; }
+
+    /// <summary>Si es true, los profesores que le armaron una rutina pueden ver sus fotos de progreso.</summary>
+    public bool CompartirFotosConProfesores { get; set; }
 
     public List<Membresia> Membresias { get; set; } = [];
 }

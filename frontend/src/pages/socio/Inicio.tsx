@@ -9,10 +9,15 @@ import { OcupacionIndicador } from '../../components/Ocupacion'
 import { HoyTeToca } from './HoyTeToca'
 import { QrCode } from 'lucide-react'
 import { Link } from 'react-router'
+import { miEvolucionApi } from '../../api/evolucion'
+import { EsteMes } from './EsteMes'
+import { TarjetaObjetivos } from './TarjetaObjetivos'
 
 export function SocioInicio() {
   const { usuario } = useAuth()
   const { datos, error, cargando } = useCarga(() => miApi.membresias(), [])
+  const dashboard = useCarga(() => miEvolucionApi.dashboard(), [])
+  const d = dashboard.datos
 
   const activas = (datos ?? []).filter((m) => m.estado === 'Activa')
   // Cuota actual: la que está en curso; si no hay, la última vencida.
@@ -31,7 +36,8 @@ export function SocioInicio() {
         <QrCode size={20} /> Mostrar mi QR para entrar
       </Link>
       <HoyTeToca />
-      <OcupacionIndicador />
+      <Alerta>{dashboard.error}</Alerta>
+      {d && <EsteMes d={d} />}
       <Alerta>{error}</Alerta>
       {cargando && <Cargando />}
       {!cargando && datos && (
@@ -52,6 +58,8 @@ export function SocioInicio() {
           ))}
         </>
       )}
+      {d && <TarjetaObjetivos objetivos={d.objetivos} onCambio={(objetivos) => dashboard.setDatos({ ...d, objetivos })} />}
+      <OcupacionIndicador />
     </>
   )
 }

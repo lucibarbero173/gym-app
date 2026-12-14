@@ -6,6 +6,7 @@ import { Alerta, Badge, Cargando, Dato, PageHeader, Tarjeta, Vacio } from '../..
 import { fecha, fechaHora, kg, textoObjetivo, tonoEstadoRutina, tonoEstadoSocio } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 import { SesionesLista } from '../entrenamiento/SesionesLista'
+import { FotosAlumno } from './FotosAlumno'
 
 /** Ficha del alumno para el profesor: sin datos sensibles. */
 export function AlumnoFicha() {
@@ -83,6 +84,8 @@ export function AlumnoFicha() {
         <Tarjeta titulo="Últimos entrenamientos">
           <SesionesLista sesiones={a.ultimasSesiones} />
         </Tarjeta>
+
+        {a.fotosCompartidas && <FotosAlumno socioId={a.id} nombre={a.nombre} />}
       </div>
     </>
   )

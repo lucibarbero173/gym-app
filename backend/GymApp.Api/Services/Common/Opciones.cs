@@ -56,4 +56,27 @@ public class GimnasioOptions
     /// con el mismo peso para sugerirle subir la carga.
     /// </summary>
     public int SesionesParaSubirCarga { get; set; } = 2;
+
+    /// <summary>MET de una sesión de musculación, para estimar calorías (MET × kg × horas).</summary>
+    public decimal MetEntrenamiento { get; set; } = 5.0m;
+
+    /// <summary>Peso que se usa para estimar calorías si el socio no cargó el suyo.</summary>
+    public decimal PesoReferenciaKg { get; set; } = 70m;
+
+    /// <summary>Minutos que se cuentan por visita cuando la salida la cerró el sistema (no se sabe cuánto se quedó).</summary>
+    public int MinutosVisitaSinSalida { get; set; } = 60;
+}
+
+public class AlmacenamientoOptions
+{
+    public const string Seccion = "Almacenamiento";
+
+    /// <summary>
+    /// Carpeta de los archivos privados (fotos de progreso, certificados). Tiene que estar fuera de wwwroot.
+    /// Si es relativa, se toma desde la carpeta del proyecto (ContentRoot).
+    /// </summary>
+    public string Ruta { get; set; } = "App_Data/privado";
+
+    /// <summary>Tamaño máximo de un archivo subido, en MB.</summary>
+    public int MaximoMb { get; set; } = 10;
 }

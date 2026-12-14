@@ -37,10 +37,6 @@ public class SociosController(
     public async Task<ActionResult<SocioDetalleDto>> CambiarEstado(int id, CambiarEstadoSocioRequest request) =>
         Ok(await socios.CambiarEstadoAsync(id, request));
 
-    [HttpPut("{id:int}/apto")]
-    public async Task<ActionResult<SocioDetalleDto>> CambiarApto(int id, CambiarAptoRequest request) =>
-        Ok(await socios.CambiarAptoAsync(id, request.Vencimiento));
-
     [HttpGet("{id:int}/asistencias")]
     public async Task<ActionResult<PaginaDto<AsistenciaDto>>> ListarAsistencias(int id, [FromQuery] int pagina = 1) =>
         Ok(await asistencias.ListarAsync(null, null, id, pagina, 20));

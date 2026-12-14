@@ -19,6 +19,7 @@ import {
 } from '../../utils/formato'
 import { mensajeError, useCarga } from '../../utils/useCarga'
 import { TarjetaAcceso } from './TarjetaAcceso'
+import { TarjetaApto } from './TarjetaApto'
 import { TarjetaRutinas } from './TarjetaRutinas'
 import { AnularPagoModal, AsignarPlanModal, CambiarEstadoModal, RegistrarPagoModal } from './Modales'
 
@@ -115,7 +116,9 @@ export function SocioFicha() {
           </dl>
         </Tarjeta>
 
-        <TarjetaAcceso socio={s} onSocio={socio.setDatos} />
+        <TarjetaAcceso socio={s} />
+
+        <TarjetaApto socioId={id} onVencimiento={(v) => socio.setDatos({ ...s, aptoFisicoVencimiento: v })} />
 
         <TarjetaRutinas socioId={id} />
 

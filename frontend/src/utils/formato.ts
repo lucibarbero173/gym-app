@@ -1,4 +1,4 @@
-import type { EstadoPago, EstadoSocio, MedioPago, SituacionCuota, DiaSemana, EstadoRutina, GrupoMuscular, ObjetivoRutina } from '../api/tipos'
+import type { EstadoPago, EstadoSocio, MedioPago, SituacionCuota, DiaSemana, EstadoRutina, GrupoMuscular, ObjetivoRutina, CampoMedida, SituacionApto, EstadoCertificado, PoseFoto } from '../api/tipos'
 
 const moneda = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2 })
 
@@ -134,4 +134,38 @@ export function youtubeEmbed(url: string | null): string | null {
   } catch {
     return null
   }
+}
+
+// ---------- Fase 4: evolución y aptitud física ----------
+
+export const camposMedida: CampoMedida[] = ['peso', 'cintura', 'cadera', 'pecho', 'brazo', 'pierna']
+export const textoCampo: Record<CampoMedida, string> = {
+  peso: 'Peso', cintura: 'Cintura', cadera: 'Cadera', pecho: 'Pecho', brazo: 'Brazo', pierna: 'Pierna',
+}
+export const unidadCampo = (c: CampoMedida) => (c === 'peso' ? 'kg' : 'cm')
+
+/** 82,5 kg · 94 cm */
+export const medida = (c: CampoMedida, v: number | null) =>
+  v === null ? '—' : `${v.toLocaleString('es-AR', { maximumFractionDigits: 1 })} ${unidadCampo(c)}`
+
+/** Diferencia con signo: +0,4 / −1,2 (signo menos tipográfico). */
+export const diferencia = (v: number) =>
+  `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('es-AR', { maximumFractionDigits: 1 })}`
+
+export const textoApto: Record<SituacionApto, string> = { SinCargar: 'Sin cargar', Vigente: 'Vigente', PorVencer: 'Por vencer', Vencido: 'Vencido' }
+export const tonoApto: Record<SituacionApto, Tono> = { SinCargar: 'neutro', Vigente: 'ok', PorVencer: 'aviso', Vencido: 'error' }
+export const textoCertificado: Record<EstadoCertificado, string> = { Pendiente: 'Pendiente de revisión', Aprobado: 'Aprobado', Rechazado: 'Rechazado' }
+export const tonoCertificado: Record<EstadoCertificado, Tono> = { Pendiente: 'info', Aprobado: 'ok', Rechazado: 'error' }
+
+export const poses: PoseFoto[] = ['Frente', 'Perfil', 'Espalda']
+
+/** "dic 2026" */
+export function nombreMes(anio: number, mes: number): string {
+  return new Date(anio, mes - 1, 1).toLocaleDateString('es-AR', { month: 'short', year: 'numeric' }).replace('.', '')
+}
+
+/** "14/12" a partir de 2026-12-14 */
+export function fechaCorta(iso: string): string {
+  const [, m, d] = iso.split('-')
+  return `${d}/${m}`
 }

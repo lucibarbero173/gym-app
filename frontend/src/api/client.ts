@@ -34,11 +34,15 @@ type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 /** Token de un lector de acceso (kiosco). Si se pasa, se usa en lugar de la sesión del usuario. */
 interface Opciones {
   dispositivo?: string
+  /** Devolver el cuerpo como Blob (archivos privados) en lugar de JSON. */
+  blob?: boolean
 }
 
 async function request<T>(metodo: Metodo, ruta: string, body?: unknown, opciones: Opciones = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const headers: Record<string, string> = { Accept: opciones.blob ? '*/*' : 'application/json' }
+  const esFormulario = body instanceof FormData
+  // Con FormData el navegador arma el Content-Type (multipart con su boundary).
+  if (body !== undefined && !esFormulario) headers['Content-Type'] = 'application/json'
   const token = opciones.dispositivo ? null : leerToken()
   if (token) headers.Authorization = `Bearer ${token}`
   if (opciones.dispositivo) headers['X-Dispositivo-Token'] = opciones.dispositivo
@@ -48,7 +52,7 @@ async function request<T>(metodo: Metodo, ruta: string, body?: unknown, opciones
     resp = await fetch(BASE_URL + ruta, {
       method: metodo,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : esFormulario ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'No se pudo conectar con el servidor. Revisá tu conexión.')
@@ -64,6 +68,7 @@ async function request<T>(metodo: Metodo, ruta: string, body?: unknown, opciones
 
   if (!resp.ok) throw await aError(resp)
   if (resp.status === 204) return undefined as T
+  if (opciones.blob) return (await resp.blob()) as T
   return (await resp.json()) as T
 }
 
@@ -106,6 +111,11 @@ export const api = {
   post: <T>(ruta: string, body?: unknown) => request<T>('POST', ruta, body ?? {}),
   put: <T>(ruta: string, body: unknown) => request<T>('PUT', ruta, body),
   patch: <T>(ruta: string, body?: unknown) => request<T>('PATCH', ruta, body ?? {}),
+  del: <T = void>(ruta: string) => request<T>('DELETE', ruta),
+  /** Sube un formulario multipart (archivos). */
+  subir: <T>(ruta: string, formulario: FormData) => request<T>('POST', ruta, formulario),
+  /** Descarga un archivo privado con la sesión del usuario (las etiquetas <img> no pueden mandar el token). */
+  blob: (ruta: string) => request<Blob>('GET', ruta, undefined, { blob: true }),
 }
 
 /** Arma un query string ignorando valores vacíos. */

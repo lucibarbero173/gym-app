@@ -141,6 +141,64 @@ namespace GymApp.Api.Migrations
                     b.ToTable("Asistencias", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.CertificadoAptitud", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Archivo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<DateTime?>("FechaRevision")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FechaSubida")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid?>("RevisadoPorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SubidoPorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Vencimiento")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("RevisadoPorId");
+
+                    b.HasIndex("SubidoPorId");
+
+                    b.HasIndex("SocioId", "FechaSubida");
+
+                    b.ToTable("CertificadosAptitud", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Dispositivo", b =>
                 {
                     b.Property<int>("Id")
@@ -211,6 +269,51 @@ namespace GymApp.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Ejercicios", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.FotoProgreso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Alto")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Ancho")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Archivo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("FechaSubida")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Miniatura")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Pose")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId", "Fecha");
+
+                    b.ToTable("FotosProgreso", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Historial", b =>
@@ -341,6 +444,59 @@ namespace GymApp.Api.Migrations
                     b.ToTable("IntentosAcceso", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.MedicionCorporal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Brazo")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<decimal?>("Cadera")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<decimal?>("Cintura")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<decimal?>("Pecho")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<decimal?>("Peso")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<decimal?>("Pierna")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId", "Fecha")
+                        .IsUnique();
+
+                    b.ToTable("MedicionesCorporales", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Membresia", b =>
                 {
                     b.Property<int>("Id")
@@ -382,6 +538,48 @@ namespace GymApp.Api.Migrations
                     b.HasIndex("SocioId", "FechaVencimiento");
 
                     b.ToTable("Membresias", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.ObjetivoSocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("FechaAlcanzado")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FechaInicio")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.Property<decimal?>("ValorInicial")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId", "Tipo")
+                        .IsUnique()
+                        .HasFilter("\"Activo\"");
+
+                    b.ToTable("ObjetivosSocios", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Pago", b =>
@@ -756,6 +954,9 @@ namespace GymApp.Api.Migrations
                     b.Property<DateOnly?>("AptoFisicoVencimiento")
                         .HasColumnType("date");
 
+                    b.Property<bool>("CompartirFotosConProfesores")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Dni")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -976,6 +1177,43 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.CertificadoAptitud", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.ApplicationUser", "RevisadoPor")
+                        .WithMany()
+                        .HasForeignKey("RevisadoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GymApp.Api.Models.ApplicationUser", "SubidoPor")
+                        .WithMany()
+                        .HasForeignKey("SubidoPorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RevisadoPor");
+
+                    b.Navigation("Socio");
+
+                    b.Navigation("SubidoPor");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.FotoProgreso", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Socio");
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Historial", b =>
                 {
                     b.HasOne("GymApp.Api.Models.Socio", "Socio")
@@ -1021,6 +1259,17 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.MedicionCorporal", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Socio");
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.Membresia", b =>
                 {
                     b.HasOne("GymApp.Api.Models.Plan", "Plan")
@@ -1036,6 +1285,17 @@ namespace GymApp.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Plan");
+
+                    b.Navigation("Socio");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.ObjetivoSocio", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Socio");
                 });
