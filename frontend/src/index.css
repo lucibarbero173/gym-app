@@ -707,6 +707,11 @@ button.chip.on { background: var(--acento); color: #fff; box-shadow: none; }
 .dato-grande { font-size: 1.15rem; font-weight: 700; }
 .sugerencia { display: flex; gap: 0.45rem; align-items: flex-start; color: var(--aviso); font-weight: 500; font-size: 0.9rem; }
 .sugerencia svg { flex: none; margin-top: 0.15rem; }
+.pesos-ejercicio { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; margin: 0.35rem 0; font-size: 0.92rem; }
+.alerta:has(> .alerta-texto) { flex-wrap: wrap; }
+.alerta-texto { flex: 1 1 14rem; }
+.alerta-texto + .btn { flex: none; align-self: center; margin-left: auto; }
+.lista-simple .btn { flex: none; align-self: center; }
 .hoy-toca { display: flex; align-items: center; gap: 0.9rem; color: inherit; text-decoration: none; }
 .hoy-toca:hover { text-decoration: none; box-shadow: var(--sombra), inset 0 0 0 1px var(--acento); }
 .hoy-toca-texto { flex: 1; display: flex; flex-direction: column; }

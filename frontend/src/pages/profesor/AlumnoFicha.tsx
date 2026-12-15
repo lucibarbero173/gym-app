@@ -1,6 +1,7 @@
 import { ClipboardList, TrendingUp } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { alumnosApi, rutinasApi } from '../../api/entrenamiento'
+import { ActualizarPeso } from '../../components/ActualizarPeso'
 import { ProgresoEjercicios } from '../../components/Progreso'
 import { Alerta, Badge, Cargando, Dato, PageHeader, Tarjeta, Vacio } from '../../components/ui'
 import { fecha, fechaHora, kg, textoObjetivo, tonoEstadoRutina, tonoEstadoSocio } from '../../utils/formato'
@@ -12,7 +13,7 @@ import { TarjetaLogros } from '../../components/TarjetaLogros'
 /** Ficha del alumno para el profesor: sin datos sensibles. */
 export function AlumnoFicha() {
   const id = Number(useParams().id)
-  const { datos: a, error, cargando } = useCarga(() => alumnosApi.obtener(id), [id])
+  const { datos: a, error, cargando, recargar } = useCarga(() => alumnosApi.obtener(id), [id])
   const activa = a?.rutinas.find((r) => r.estado === 'Activa')
   const progreso = useCarga(() => (activa ? rutinasApi.progreso(activa.id) : Promise.resolve([])), [activa?.id])
 
@@ -42,9 +43,11 @@ export function AlumnoFicha() {
       {a.sugerencias.map((s) => (
         <div key={s.rutinaEjercicioId} className="alerta alerta-aviso" role="status">
           <TrendingUp size={18} aria-hidden />
-          <span>
-            <strong>{s.ejercicio}:</strong> completó todas las series con {kg(s.pesoActual)} en sus últimas sesiones. Conviene subir la carga.
+          <span className="alerta-texto">
+            <strong>{s.ejercicio}:</strong> completó todas las series con {kg(s.pesoActual)} en sus últimas sesiones
+            {s.pesoIndicado !== null && s.pesoIndicado !== s.pesoActual && ` (indicado: ${kg(s.pesoIndicado)})`}. Conviene subir la carga.
           </span>
+          {a.puedeActualizarPesos && <ActualizarPeso sugerencia={s} socio={a.nombre} onGuardado={recargar} />}
         </div>
       ))}
 

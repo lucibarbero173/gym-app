@@ -297,7 +297,7 @@ public class AlertasService(
 
         var sugerencias = await entrenamiento.SugerenciasAsync(rutinas.Select(r => r.SocioId).ToList());
         foreach (var r in rutinas)
-        foreach (var s in sugerencias.GetValueOrDefault(r.SocioId, []))
+        foreach (var s in sugerencias.GetValueOrDefault(r.SocioId, []).Where(s => !s.ProfesorYaIndicoMas))
         {
             // Una vez por ejercicio y por peso: si sube y vuelve a completar todo, se avisa de nuevo.
             nuevas.Add(new NuevaNotificacion(r.Profe, TipoNotificacion.SubirCarga,

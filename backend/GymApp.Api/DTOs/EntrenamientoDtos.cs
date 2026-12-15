@@ -125,7 +125,9 @@ public record AlumnoDto(
     IReadOnlyList<SesionDto> UltimasSesiones,
     IReadOnlyList<SugerenciaCargaDto> Sugerencias,
     /// <summary>True si es mi alumno y compartió sus fotos de progreso conmigo.</summary>
-    bool FotosCompartidas);
+    bool FotosCompartidas,
+    /// <summary>True si puedo cambiar los pesos de su rutina activa (la armé yo).</summary>
+    bool PuedeActualizarPesos);
 
 // ---------- Sesiones de entrenamiento (socio) ----------
 
@@ -149,12 +151,25 @@ public record EjercicioRealizadoDto(int EjercicioId, string Ejercicio, IReadOnly
 
 public record SesionDto(long Id, DateOnly Fecha, DateTime FechaRegistro, string Dia, string? Comentario, IReadOnlyList<EjercicioRealizadoDto> Ejercicios);
 
-public record SugerenciaCargaDto(int RutinaEjercicioId, int EjercicioId, string Ejercicio, string Mensaje, decimal PesoActual);
+/// <param name="PesoActual">Con el que viene completando todo.</param>
+/// <param name="PesoIndicado">El que figura en la rutina.</param>
+/// <param name="PesoPropuesto">El siguiente escalón, como punto de partida para el profesor.</param>
+public record SugerenciaCargaDto(
+    int RutinaEjercicioId, int EjercicioId, string Ejercicio, string Mensaje, decimal PesoActual, decimal? PesoIndicado, decimal PesoPropuesto)
+{
+    /// <summary>El profesor ya indicó más de lo que el socio viene haciendo: no le queda nada por decidir.</summary>
+    internal bool ProfesorYaIndicoMas => PesoIndicado > PesoActual;
+}
+
+public record ActualizarPesoRequest(
+    [Required(ErrorMessage = "Indicá el peso."), Range(0.25, 1000, ErrorMessage = "El peso tiene que ser entre 0,25 y 1000 kg.")] decimal? Peso);
 
 public record ResultadoSesionDto(SesionDto Sesion, IReadOnlyList<SugerenciaCargaDto> Sugerencias);
 
 /// <summary>Un ejercicio de mi rutina, con lo que hice la última vez para precargar los valores.</summary>
-public record MiEjercicioDto(RutinaEjercicioDto Prescripcion, IReadOnlyList<SerieRealizadaDto> UltimaVez, DateOnly? FechaUltimaVez, SugerenciaCargaDto? Sugerencia);
+/// <param name="PesoNuevo">El profesor cambió el peso después de la última vez que lo hizo: se arranca con el indicado.</param>
+public record MiEjercicioDto(
+    RutinaEjercicioDto Prescripcion, IReadOnlyList<SerieRealizadaDto> UltimaVez, DateOnly? FechaUltimaVez, SugerenciaCargaDto? Sugerencia, bool PesoNuevo);
 
 public record MiDiaDto(int Id, int Orden, string Nombre, IReadOnlyList<DiaSemana> DiasSemana, bool HechoHoy, IReadOnlyList<MiEjercicioDto> Ejercicios);
 

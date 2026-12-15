@@ -17,6 +17,7 @@ import type {
   ResultadoSesion,
   ResumenProfesor,
   Rutina,
+  RutinaEjercicio,
   RutinaListado,
   Sesion,
 } from './tipos'
@@ -45,6 +46,7 @@ export const rutinasApi = {
   obtener: (id: number) => api.get<Rutina>(`/rutinas/${id}`),
   crear: (datos: GuardarRutina) => api.post<Rutina>('/rutinas', datos),
   editar: (id: number, datos: GuardarRutina) => api.put<Rutina>(`/rutinas/${id}`, datos),
+  actualizarPeso: (rutinaEjercicioId: number, peso: number) => api.patch<RutinaEjercicio>(`/rutinas/ejercicios/${rutinaEjercicioId}/peso`, { peso }),
   activar: (id: number) => api.post<Rutina>(`/rutinas/${id}/activar`),
   finalizar: (id: number) => api.post<Rutina>(`/rutinas/${id}/finalizar`),
   duplicar: (id: number, socioId: number) => api.post<Rutina>(`/rutinas/${id}/duplicar`, { socioId }),

@@ -30,6 +30,11 @@ public class RutinasController(IRutinaService rutinas) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<ActionResult<RutinaDto>> Editar(int id, GuardarRutinaRequest request) => Ok(await rutinas.EditarAsync(id, request));
 
+    /// <summary>Cambia el peso indicado de un ejercicio de la rutina.</summary>
+    [HttpPatch("ejercicios/{rutinaEjercicioId:int}/peso")]
+    public async Task<ActionResult<RutinaEjercicioDto>> ActualizarPeso(int rutinaEjercicioId, ActualizarPesoRequest request) =>
+        Ok(await rutinas.ActualizarPesoAsync(rutinaEjercicioId, request.Peso!.Value));
+
     [HttpPost("{id:int}/activar")]
     public async Task<ActionResult<RutinaDto>> Activar(int id) => Ok(await rutinas.ActivarAsync(id));
 

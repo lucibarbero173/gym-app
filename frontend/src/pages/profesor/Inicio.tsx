@@ -1,14 +1,16 @@
 import { CalendarClock, ClipboardList, DoorOpen, Dumbbell, TrendingUp, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { profesorApi } from '../../api/entrenamiento'
+import { ActualizarPeso } from '../../components/ActualizarPeso'
 import { GrillaHorarios } from '../../components/Horarios'
 import { Alerta, Cargando, PageHeader, StatTile, Tarjeta, Vacio } from '../../components/ui'
+import { kg } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
 
 export function ProfesorInicio() {
-  const { datos: r, error, cargando } = useCarga(() => profesorApi.resumen(), [])
+  const { datos: r, error, cargando, recargar } = useCarga(() => profesorApi.resumen(), [])
 
   return (
     <>
@@ -38,12 +40,16 @@ export function ProfesorInicio() {
                 <Vacio>Nadie por ahora.</Vacio>
               ) : (
                 <ul className="lista-simple">
-                  {r.paraSubirCarga.map((s, i) => (
-                    <li key={i}>
+                  {r.paraSubirCarga.map(({ socioId, socio, sugerencia: s }) => (
+                    <li key={s.rutinaEjercicioId}>
                       <span>
-                        <Link to={`/profesor/alumnos/${s.socioId}`}>{s.socio}</Link> · <strong>{s.ejercicio}</strong>
+                        <Link to={`/profesor/alumnos/${socioId}`}>{socio}</Link> · <strong>{s.ejercicio}</strong>
+                        <div className="texto-suave">
+                          Completa todo con {kg(s.pesoActual)}
+                          {s.pesoIndicado !== null && s.pesoIndicado !== s.pesoActual && ` · indicado: ${kg(s.pesoIndicado)}`}
+                        </div>
                       </span>
-                      <TrendingUp size={16} className="texto-aviso" aria-hidden />
+                      <ActualizarPeso sugerencia={s} socio={socio} onGuardado={recargar} />
                     </li>
                   ))}
                 </ul>

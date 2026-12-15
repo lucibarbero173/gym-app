@@ -41,6 +41,9 @@ public static class ProgresionCarga
         return peso;
     }
 
+    /// <summary>El siguiente escalón: 2,5 kg más, o 1 kg más si el peso es chico (mancuernas livianas).</summary>
+    public static decimal PesoPropuesto(decimal peso) => peso + (peso < 10 ? 1m : 2.5m);
+
     public static string Mensaje(RutinaEjercicio p, string ejercicio, decimal peso, int sesiones)
     {
         var objetivo = p.RepeticionesMax ?? p.RepeticionesMin;

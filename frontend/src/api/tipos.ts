@@ -403,7 +403,11 @@ export interface SugerenciaCarga {
   ejercicioId: number
   ejercicio: string
   mensaje: string
+  /** Con el que viene completando todo. */
   pesoActual: number
+  /** El que figura en la rutina. */
+  pesoIndicado: number | null
+  pesoPropuesto: number
 }
 
 export interface AlumnoListado {
@@ -436,6 +440,8 @@ export interface Alumno {
   sugerencias: SugerenciaCarga[]
   /** Es mi alumno y compartió sus fotos de progreso conmigo. */
   fotosCompartidas: boolean
+  /** Puedo cambiar los pesos de su rutina activa (la armé yo). */
+  puedeActualizarPesos: boolean
 }
 
 export interface ResumenProfesor {
@@ -443,7 +449,7 @@ export interface ResumenProfesor {
   alumnos: number
   adentroAhora: { socioId: number; nombre: string; detalle: string | null }[]
   sesionesHoy: { sesionId: number; socioId: number; socio: string; dia: string; fechaRegistro: string }[]
-  paraSubirCarga: { socioId: number; socio: string; ejercicio: string; mensaje: string }[]
+  paraSubirCarga: { socioId: number; socio: string; sugerencia: SugerenciaCarga }[]
   sinVenir: { socioId: number; nombre: string; detalle: string | null }[]
   borradores: RutinaListado[]
   misHorarios: FranjaHorario[]
@@ -456,6 +462,8 @@ export interface MiEjercicio {
   ultimaVez: SerieRealizada[]
   fechaUltimaVez: FechaISO | null
   sugerencia: SugerenciaCarga | null
+  /** El profe cambió el peso después de la última vez que lo hizo. */
+  pesoNuevo: boolean
 }
 
 export interface MiDia {

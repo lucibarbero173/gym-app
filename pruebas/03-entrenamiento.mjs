@@ -78,6 +78,50 @@ if (sql) {
   r = await req(juan, 'GET', '/mi/rutina'); ok('el día queda hecho y con la sugerencia', r.d.dias[0].hechoHoy === true && !!r.d.dias[0].ejercicios[0].sugerencia, msg(r))
   r = await req(juan, 'GET', `/mi/ejercicios/${press.ejercicioId}/progreso`); ok('progreso del ejercicio', r.d.puntos.length === 2, msg(r))
   r = await req(carla, 'GET', '/profesor/resumen'); ok('el profe ve a Juan para subir la carga', r.d.paraSubirCarga.length === 1 && r.d.sesionesHoy.length === 1, msg(r))
+
+  // ---------- El profe actualiza el peso indicado ----------
+  const s0 = r.d.paraSubirCarga[0].sugerencia
+  ok('el aviso trae el peso actual, el indicado y el propuesto', s0.rutinaEjercicioId === press.id && s0.pesoActual === 40 && s0.pesoIndicado === 40 && s0.pesoPropuesto === 42.5, JSON.stringify(s0))
+  const rutaPeso = `/rutinas/ejercicios/${press.id}/peso`
+  const ejercicioDeJuan = async () => (await req(juan, 'GET', '/mi/rutina')).d.dias[0].ejercicios[0]
+  const paraSubir = async () => (await req(carla, 'GET', '/profesor/resumen')).d.paraSubirCarga.length
+  r = await req(juan, 'PATCH', rutaPeso, { peso: 45 }); ok('el socio no cambia el peso indicado (403)', r.s === 403)
+  r = await req(pedro, 'PATCH', rutaPeso, { peso: 45 }); ok('otro profe tampoco (403)', r.s === 403, msg(r))
+  r = await req(carla, 'PATCH', rutaPeso, { peso: 0 }); ok('peso 0 → 400', r.s === 400, msg(r))
+  r = await req(carla, 'PATCH', rutaPeso, {}); ok('sin peso → 400', r.s === 400, msg(r))
+  r = await req(carla, 'PATCH', '/rutinas/ejercicios/999999/peso', { peso: 45 }); ok('ejercicio inexistente → 404', r.s === 404, msg(r))
+  r = await req(admin, 'GET', `/rutinas/${rp.id}`); r = await req(admin, 'PATCH', `/rutinas/ejercicios/${r.d.dias[0].ejercicios[0].id}/peso`, { peso: 70 }); ok('rutina finalizada → 400', r.s === 400, msg(r))
+  let e = await ejercicioDeJuan(); ok('completar todo no cambia solo el peso indicado', e.prescripcion.pesoSugerido === 40 && e.pesoNuevo === false)
+
+  const socioId = (await req(carla, 'GET', '/profesor/resumen')).d.paraSubirCarga[0].socioId
+  r = await req(carla, 'GET', `/alumnos/${socioId}`); ok('quien armó la rutina puede actualizar pesos', r.d.puedeActualizarPesos === true && r.d.sugerencias.length === 1)
+  r = await req(pedro, 'GET', `/alumnos/${socioId}`); ok('otro profe ve el aviso pero no puede actualizar', r.d.puedeActualizarPesos === false && r.d.sugerencias.length === 1)
+
+  r = await req(carla, 'PATCH', rutaPeso, { peso: 42.5 }); ok('el profe actualiza el peso', r.s === 200 && r.d.pesoSugerido === 42.5 && r.d.series === 4, msg(r))
+  ok('el aviso del profe desaparece', (await paraSubir()) === 0)
+  r = await req(admin, 'GET', `/historial?socioId=${socioId}`); ok('el cambio de peso queda en el historial', JSON.stringify(r.d).includes('40 kg → 42,5 kg') || JSON.stringify(r.d).includes('40 kg → 42.5 kg'), msg(r))
+  e = await ejercicioDeJuan(); ok('si ya entrenó hoy, al corregir ve lo que hizo', e.prescripcion.pesoSugerido === 42.5 && e.pesoNuevo === false && e.ultimaVez[0].peso === 40)
+
+  // Al día siguiente (se corren las sesiones un día para atrás).
+  const correr = (d) => sql(`UPDATE "SesionesEntrenamiento" SET "Fecha" = "Fecha" + ${d}, "FechaRegistro" = "FechaRegistro" + interval '${d} days' WHERE "SocioId" = ${socioId}`)
+  correr(-1)
+  e = await ejercicioDeJuan(); ok('la próxima vez arranca con el peso nuevo, sin aviso de subir', e.pesoNuevo === true && e.sugerencia === null && e.ultimaVez[0].peso === 40)
+
+  // Con el cambio anterior a las sesiones: el socio sigue con 40 aunque le indicaron 42,5.
+  sql(`UPDATE "RutinaEjercicios" SET "FechaPesoSugerido" = now() - interval '20 days' WHERE "Id" = ${press.id}`)
+  e = await ejercicioDeJuan(); ok('ya entrenó después del cambio: se precarga lo último y se lo anima a subir', e.pesoNuevo === false && e.sugerencia?.pesoIndicado === 42.5)
+  ok('al profe no se le avisa si ya indicó más', (await paraSubir()) === 0)
+
+  // El mismo efecto al cambiar el peso desde el editor de la rutina.
+  const rutinaJuan = (await req(carla, 'GET', '/alumnos/' + socioId)).d.rutinas.find((x) => x.estado === 'Activa').id
+  const guardarRutina = async (peso) => {
+    const x = (await req(carla, 'GET', `/rutinas/${rutinaJuan}`)).d
+    if (peso) x.dias[0].ejercicios[0].pesoSugerido = peso
+    return req(carla, 'PUT', `/rutinas/${rutinaJuan}`, x)
+  }
+  r = await guardarRutina(); e = await ejercicioDeJuan(); ok('guardar la rutina sin tocar el peso no lo marca como nuevo', r.s === 200 && e.pesoNuevo === false, msg(r))
+  r = await guardarRutina(45); e = await ejercicioDeJuan(); ok('cambiarlo desde el editor también se nota', r.s === 200 && e.pesoNuevo === true && e.prescripcion.pesoSugerido === 45, msg(r))
+  correr(1)
 } else console.log('OMITIDA aviso para subir la carga: no se encontró psql')
 
 fin()

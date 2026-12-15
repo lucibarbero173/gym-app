@@ -1594,6 +1594,9 @@ namespace GymApp.Api.Migrations
                     b.Property<int>("EjercicioId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("FechaPesoSugerido")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Nota")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");

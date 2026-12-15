@@ -94,6 +94,7 @@ Decisiones de implementación (Fase 3):
 - La rutina se organiza en días (A, B, C…) con días de la semana sugeridos (máscara de bits, Lunes = bit 0).
 - **Sesiones:** el socio registra cada serie (reps o segundos y peso). Registrar de nuevo el mismo día de rutina en la misma fecha reemplaza la sesión anterior.
 - **Subir carga** (`ProgresionCarga`): en las últimas `Gimnasio:SesionesParaSubirCarga` (2) sesiones de ese ejercicio de la rutina, todas las series hechas con el tope de reps (o segundos) y el mismo peso > 0.
+- **Peso indicado:** nunca cambia solo, lo decide el profe. Desde el aviso (inicio y ficha del alumno) lo actualiza con `PATCH /api/rutinas/ejercicios/{id}/peso`; se propone +2,5 kg (+1 kg si es menor a 10) y es editable. `RutinaEjercicio.FechaPesoSugerido` guarda cuándo cambió con la rutina activa: si fue después de la última sesión de ese ejercicio, al socio se le precarga el peso nuevo y no se sugiere subir hasta que vuelva a entrenar. Al profe no se le avisa si ya indicó más de lo que el socio viene haciendo.
 - Los videos son links http/https; los de YouTube se embeben con `youtube-nocookie`.
 
 ### Evolución del socio

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { miEntrenamientoApi } from '../../api/entrenamiento'
 import type { MiDia, MiEjercicio, ResultadoSesion } from '../../api/tipos'
 import { Alerta, Cargando, PageHeader, Tarjeta } from '../../components/ui'
-import { esquema, hoyISO, kg, textoSegundos } from '../../utils/formato'
+import { esquema, hoyISO, kg, textoPesos, textoSegundos } from '../../utils/formato'
 import { mensajeError, useCarga } from '../../utils/useCarga'
 import { VideoModal } from '../entrenamiento/VideoModal'
 
@@ -22,7 +22,7 @@ const claveBorrador = (diaId: number) => `gymapp.entreno.${diaId}.${hoyISO()}`
 const txt = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n))
 const num = (s: string) => (s.trim() === '' ? null : Number(s.replace(',', '.')))
 
-/** Valores iniciales: lo que hizo la última vez; si es la primera, lo que indicó el profe. */
+/** Valores iniciales: lo que hizo la última vez. Si es la primera, o si el profe cambió el peso después, el peso indicado. */
 function seriesIniciales(e: MiEjercicio): SerieEdit[] {
   const p = e.prescripcion
   return Array.from({ length: p.series }, (_, i) => {
@@ -30,14 +30,16 @@ function seriesIniciales(e: MiEjercicio): SerieEdit[] {
     return {
       reps: p.segundos !== null ? '' : txt(u?.repeticiones ?? p.repeticionesMax ?? p.repeticionesMin),
       segundos: p.segundos !== null ? txt(u?.segundos ?? p.segundos) : '',
-      peso: txt(u?.peso ?? p.pesoSugerido),
+      peso: txt(e.pesoNuevo ? p.pesoSugerido : (u?.peso ?? p.pesoSugerido)),
       hecha: false,
     }
   })
 }
 
-function leerBorrador(dia: MiDia): Borrador {
-  const inicial: Borrador = Object.fromEntries(dia.ejercicios.map((e) => [e.prescripcion.id, seriesIniciales(e)]))
+const valoresIniciales = (dia: MiDia): Borrador => Object.fromEntries(dia.ejercicios.map((e) => [e.prescripcion.id, seriesIniciales(e)]))
+
+function leerBorrador(dia: MiDia, base: Borrador): Borrador {
+  const inicial = { ...base }
   try {
     const guardado = JSON.parse(localStorage.getItem(claveBorrador(dia.id)) ?? 'null') as Borrador | null
     if (guardado) for (const id of Object.keys(inicial)) if (guardado[Number(id)]) inicial[Number(id)] = guardado[Number(id)]
@@ -64,7 +66,8 @@ export function Entrenar() {
 }
 
 function Sesion({ dia }: { dia: MiDia }) {
-  const [borrador, setBorrador] = useState<Borrador>(() => leerBorrador(dia))
+  const [base] = useState<Borrador>(() => valoresIniciales(dia))
+  const [borrador, setBorrador] = useState<Borrador>(() => leerBorrador(dia, base))
   const [paso, setPaso] = useState(0)
   const [descanso, setDescanso] = useState<{ fin: number; total: number } | null>(null)
   const [terminando, setTerminando] = useState(false)
@@ -75,8 +78,10 @@ function Sesion({ dia }: { dia: MiDia }) {
   const [video, setVideo] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem(claveBorrador(dia.id), JSON.stringify(borrador))
-  }, [borrador, dia.id])
+    // Solo los ejercicios que tocó: si no, un borrador sin usar taparía un peso que el profe cambie más tarde.
+    const tocados = Object.entries(borrador).filter(([id, series]) => series !== base[Number(id)])
+    if (tocados.length) localStorage.setItem(claveBorrador(dia.id), JSON.stringify(Object.fromEntries(tocados)))
+  }, [borrador, base, dia.id])
 
   const total = dia.ejercicios.length
   const actual = dia.ejercicios[paso]
@@ -129,6 +134,7 @@ function Sesion({ dia }: { dia: MiDia }) {
 
   const p = actual.prescripcion
   const porTiempo = p.segundos !== null
+  const ultimo = textoPesos(actual.ultimaVez)
 
   return (
     <>
@@ -154,17 +160,28 @@ function Sesion({ dia }: { dia: MiDia }) {
           )}
         </div>
         <p className="texto-suave">
-          Indicado: {esquema(p)}
-          {p.pesoSugerido !== null && ` · ${kg(p.pesoSugerido)}`}
+          {esquema(p)}
           {p.descansoSegundos !== null && ` · descanso ${textoSegundos(p.descansoSegundos)}`}
         </p>
+        {(p.pesoSugerido !== null || ultimo) && (
+          <div className="pesos-ejercicio">
+            {p.pesoSugerido !== null && <span>Tu profe indicó: <strong>{kg(p.pesoSugerido)}</strong></span>}
+            {ultimo && <span>Tu última vez: <strong>{ultimo}</strong></span>}
+          </div>
+        )}
         {p.nota && <p className="nota-profe">{p.nota}</p>}
         {actual.sugerencia && (
           <p className="sugerencia">
             <TrendingUp size={16} aria-hidden /> Venís completando todo con {kg(actual.sugerencia.pesoActual)}: ¡probá con un poco más!
           </p>
         )}
-        {actual.fechaUltimaVez && <p className="texto-suave chico">Precargado con lo que hiciste la última vez.</p>}
+        {actual.pesoNuevo ? (
+          <p className="sugerencia">
+            <TrendingUp size={16} aria-hidden /> Tu profe te actualizó el peso a {kg(p.pesoSugerido)}: ya está cargado abajo.
+          </p>
+        ) : (
+          actual.fechaUltimaVez && <p className="texto-suave chico">Precargado con lo que hiciste la última vez.</p>
+        )}
 
         <div className="series" role="table" aria-label="Series">
           <div className="serie serie-encabezado" role="row">

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { miEntrenamientoApi } from '../../api/entrenamiento'
 import { Alerta, Cargando, PageHeader, Tarjeta } from '../../components/ui'
-import { diaCorto, esquema, kg, textoObjetivo, textoSegundos } from '../../utils/formato'
+import { diaCorto, esquema, kg, textoObjetivo, textoPesos, textoSegundos } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 import { VideoModal } from '../entrenamiento/VideoModal'
 
@@ -57,8 +57,8 @@ export function MiRutina() {
         </Link>
 
         <ol className="lista-ejercicios-socio">
-          {dia.ejercicios.map(({ prescripcion: p, ultimaVez, sugerencia }) => {
-            const peso = ultimaVez.find((s) => s.peso)?.peso ?? p.pesoSugerido
+          {dia.ejercicios.map(({ prescripcion: p, ultimaVez, sugerencia, pesoNuevo }) => {
+            const ultimo = textoPesos(ultimaVez)
             return (
               <li key={p.id}>
                 <div className="fila-entre">
@@ -71,9 +71,19 @@ export function MiRutina() {
                 </div>
                 <div className="ejercicio-datos">
                   <span className="dato-grande">{esquema(p)}</span>
-                  {peso !== null && <span>{kg(peso)}</span>}
                   {p.descansoSegundos !== null && <span className="texto-suave">descanso {textoSegundos(p.descansoSegundos)}</span>}
                 </div>
+                {(p.pesoSugerido !== null || ultimo) && (
+                  <div className="pesos-ejercicio">
+                    {p.pesoSugerido !== null && <span>Tu profe indicó: <strong>{kg(p.pesoSugerido)}</strong></span>}
+                    {ultimo && <span>Tu última vez: <strong>{ultimo}</strong></span>}
+                  </div>
+                )}
+                {pesoNuevo && (
+                  <p className="sugerencia">
+                    <TrendingUp size={16} aria-hidden /> Tu profe te actualizó el peso a {kg(p.pesoSugerido)}.
+                  </p>
+                )}
                 {p.nota && <p className="texto-suave">{p.nota}</p>}
                 {sugerencia && (
                   <p className="sugerencia">

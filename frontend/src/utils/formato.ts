@@ -111,6 +111,15 @@ export function textoSegundos(s: number | null): string {
 
 export const kg = (n: number | null) => (n === null ? '—' : `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} kg`)
 
+/** Peso que usó en un ejercicio: "27,5 kg", o "25–27,5 kg" si varió entre series. Null si fue sin peso. */
+export function textoPesos(series: { peso: number | null }[]): string | null {
+  const pesos = series.map((s) => s.peso).filter((p): p is number => !!p)
+  if (pesos.length === 0) return null
+  const min = Math.min(...pesos)
+  const max = Math.max(...pesos)
+  return min === max ? kg(max) : `${kg(min).replace(' kg', '')}–${kg(max)}`
+}
+
 /** Repeticiones de una prescripción: "10", "8–12" o "40 s". */
 export function textoReps(p: { repeticionesMin: number | null; repeticionesMax: number | null; segundos: number | null }): string {
   if (p.segundos !== null) return textoSegundos(p.segundos)

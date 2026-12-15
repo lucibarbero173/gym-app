@@ -50,8 +50,11 @@ public class EntrenamientoService(
         // Última vez que hizo cada ejercicio (en esta u otra rutina), para precargar los valores.
         var recientes = await db.RegistrosSeries.AsNoTracking()
             .Where(r => r.Sesion.SocioId == socioId && ejercicioIds.Contains(r.EjercicioId) && r.Sesion.Fecha >= hoy.AddDays(-180))
-            .Select(r => new { r.EjercicioId, r.SesionId, r.Sesion.Fecha, r.NumeroSerie, r.Repeticiones, r.Segundos, r.Peso })
+            .Select(r => new { r.EjercicioId, r.RutinaEjercicioId, r.SesionId, r.Sesion.Fecha, r.Sesion.FechaRegistro, r.NumeroSerie, r.Repeticiones, r.Segundos, r.Peso })
             .ToListAsync();
+        var ultimoRegistro = recientes.Where(r => r.RutinaEjercicioId != null)
+            .GroupBy(r => r.RutinaEjercicioId!.Value)
+            .ToDictionary(g => g.Key, g => g.Max(r => r.FechaRegistro));
         var ultimaVez = recientes
             .GroupBy(r => r.EjercicioId)
             .ToDictionary(g => g.Key, g =>
@@ -84,7 +87,11 @@ public class EntrenamientoService(
                 d.Ejercicios.OrderBy(e => e.Orden).Select(e =>
                 {
                     var u = ultimaVez.GetValueOrDefault(e.EjercicioId);
-                    return new MiEjercicioDto(RutinaService.AEjercicioDto(e), u.Series ?? [], u.Series is null ? null : u.Fecha, sugerencias.GetValueOrDefault(e.Id));
+                    // Si ya hizo este día hoy, al corregirlo tiene que ver lo que cargó, no el peso nuevo.
+                    var pesoNuevo = e.PesoSugerido is not null && !hechosHoy.Contains(d.Id)
+                        && e.FechaPesoSugerido > ultimoRegistro.GetValueOrDefault(e.Id);
+                    return new MiEjercicioDto(RutinaService.AEjercicioDto(e), u.Series ?? [], u.Series is null ? null : u.Fecha,
+                        sugerencias.GetValueOrDefault(e.Id), pesoNuevo);
                 }).ToList())).ToList());
     }
 
@@ -245,13 +252,16 @@ public class EntrenamientoService(
         var desde = reloj.Hoy.AddDays(-120);
         var series = await db.RegistrosSeries.AsNoTracking()
             .Where(r => r.RutinaEjercicioId != null && ids.Contains(r.RutinaEjercicioId.Value) && r.Sesion.Fecha >= desde)
-            .Select(r => new { RutinaEjercicioId = r.RutinaEjercicioId!.Value, r.SesionId, r.Sesion.Fecha, r.NumeroSerie, r.Repeticiones, r.Segundos, r.Peso })
+            .Select(r => new { RutinaEjercicioId = r.RutinaEjercicioId!.Value, r.SesionId, r.Sesion.Fecha, r.Sesion.FechaRegistro, r.NumeroSerie, r.Repeticiones, r.Segundos, r.Peso })
             .ToListAsync();
         var porPrescripcion = series.ToLookup(s => s.RutinaEjercicioId);
 
         foreach (var item in prescripciones)
         {
             var p = item.Prescripcion;
+            // El profesor ya decidió el peso después de la última sesión: se vuelve a evaluar cuando entrene con ese.
+            if (p.FechaPesoSugerido is { } cambio && porPrescripcion[p.Id].All(s => s.FechaRegistro < cambio)) continue;
+
             var sesiones = porPrescripcion[p.Id]
                 .GroupBy(s => new { s.SesionId, s.Fecha })
                 .OrderByDescending(g => g.Key.Fecha).ThenByDescending(g => g.Key.SesionId)
@@ -264,7 +274,8 @@ public class EntrenamientoService(
 
             if (!resultado.TryGetValue(item.SocioId, out var lista)) resultado[item.SocioId] = lista = [];
             lista.Add(new SugerenciaCargaDto(p.Id, p.EjercicioId, p.Ejercicio.Nombre,
-                ProgresionCarga.Mensaje(p, p.Ejercicio.Nombre, peso.Value, _sesionesParaSubir), peso.Value));
+                ProgresionCarga.Mensaje(p, p.Ejercicio.Nombre, peso.Value, _sesionesParaSubir),
+                peso.Value, p.PesoSugerido, ProgresionCarga.PesoPropuesto(peso.Value)));
         }
         return resultado;
     }

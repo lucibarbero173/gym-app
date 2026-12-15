@@ -106,6 +106,10 @@ public class RutinaEjercicio
     public int? Segundos { get; set; }
 
     public decimal? PesoSugerido { get; set; }
+
+    /// <summary>Cuándo cambió el profesor el peso con la rutina ya activa (UTC). Null si sigue siendo el original.</summary>
+    public DateTime? FechaPesoSugerido { get; set; }
+
     public int? DescansoSegundos { get; set; }
     public string? Nota { get; set; }
 }

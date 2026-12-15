@@ -126,7 +126,9 @@ public class AlumnoService(
                 r.Profesor.Nombre + " " + r.Profesor.Apellido, r.Objetivo, r.Estado, r.FechaInicio, r.FechaFin, r.Dias.Count, r.FechaModificacion))
             .ToListAsync();
 
-        var sugerencias = (await entrenamiento.SugerenciasAsync([socioId])).GetValueOrDefault(socioId, []);
+        var sugerencias = (await entrenamiento.SugerenciasAsync([socioId])).GetValueOrDefault(socioId, [])
+            .Where(s => !s.ProfesorYaIndicoMas).ToList();
+        var puedeActualizarPesos = profesorId is null || rutinas.Any(r => r.Estado == EstadoRutina.Activa && r.ProfesorId == profesorId);
         var c = socio.ContactoEmergencia;
 
         return new AlumnoDto(
@@ -134,7 +136,8 @@ public class AlumnoService(
             new ContactoEmergenciaDto(c.Nombre, c.Telefono, c.Vinculo), socio.Estado, esMio,
             visitas?.Adentro ?? false, visitas?.DelMes ?? 0, visitas?.Ultima,
             rutinas, await entrenamiento.ListarSesionesAsync(socioId, 10), sugerencias,
-            esMio && socio.CompartirFotosConProfesores);
+            esMio && socio.CompartirFotosConProfesores,
+            puedeActualizarPesos);
     }
 
     public async Task<ResumenProfesorDto> ResumenAsync()
@@ -179,7 +182,7 @@ public class AlumnoService(
 
         var sugerencias = await entrenamiento.SugerenciasAsync(ids);
         var paraSubir = sugerencias
-            .SelectMany(kv => kv.Value.Select(s => new SugerenciaAlumnoDto(kv.Key, nombre[kv.Key], s.Ejercicio, s.Mensaje)))
+            .SelectMany(kv => kv.Value.Where(s => !s.ProfesorYaIndicoMas).Select(s => new SugerenciaAlumnoDto(kv.Key, nombre[kv.Key], s)))
             .OrderBy(s => s.Socio)
             .ToList();
 

@@ -62,4 +62,4 @@ public record AlumnoBreveDto(int SocioId, string Nombre, string? Detalle);
 
 public record SesionAlumnoDto(long SesionId, int SocioId, string Socio, string Dia, DateTime FechaRegistro);
 
-public record SugerenciaAlumnoDto(int SocioId, string Socio, string Ejercicio, string Mensaje);
+public record SugerenciaAlumnoDto(int SocioId, string Socio, SugerenciaCargaDto Sugerencia);

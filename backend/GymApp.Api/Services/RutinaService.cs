@@ -12,6 +12,8 @@ public interface IRutinaService
     Task<RutinaDto> ObtenerAsync(int id);
     Task<RutinaDto> CrearAsync(GuardarRutinaRequest request);
     Task<RutinaDto> EditarAsync(int id, GuardarRutinaRequest request);
+    /// <summary>Cambia solo el peso indicado de un ejercicio, sin editar el resto de la rutina.</summary>
+    Task<RutinaEjercicioDto> ActualizarPesoAsync(int rutinaEjercicioId, decimal peso);
     Task<RutinaDto> ActivarAsync(int id);
     Task<RutinaDto> FinalizarAsync(int id);
     Task<RutinaDto> DuplicarAsync(int id, int socioId);
@@ -96,6 +98,36 @@ public class RutinaService(
         if (rutina.Estado == EstadoRutina.Activa) ValidarCompleta(rutina);
         await db.SaveChangesAsync();
         return await ObtenerAsync(id);
+    }
+
+    public async Task<RutinaEjercicioDto> ActualizarPesoAsync(int rutinaEjercicioId, decimal peso)
+    {
+        var ejercicio = await db.RutinaEjercicios.Include(e => e.Ejercicio).Include(e => e.RutinaDia).ThenInclude(d => d.Rutina)
+            .FirstOrDefaultAsync(e => e.Id == rutinaEjercicioId)
+            ?? throw new NoEncontradoException("Ese ejercicio ya no está en la rutina. Actualizá la página.");
+        var rutina = ejercicio.RutinaDia.Rutina;
+        await AsegurarPuedeEditarAsync(rutina);
+        if (rutina.Estado == EstadoRutina.Finalizada)
+            throw new ReglaNegocioException("La rutina está finalizada. Duplicala para armar una nueva a partir de esta.");
+
+        var antes = ejercicio.PesoSugerido;
+        if (antes == peso) return AEjercicioDto(ejercicio);
+
+        CambiarPeso(rutina, ejercicio, peso);
+        rutina.FechaModificacion = reloj.AhoraUtc;
+        historial.Registrar(nameof(Rutina), rutina.Id, "CambioPeso",
+            $"Rutina \"{rutina.Nombre}\", {ejercicio.Ejercicio.Nombre}: peso indicado {(antes is null ? "sin definir" : $"{antes:0.##} kg")} → {peso:0.##} kg.",
+            rutina.SocioId);
+        await db.SaveChangesAsync();
+        return AEjercicioDto(ejercicio);
+    }
+
+    /// <summary>Con la rutina activa se guarda cuándo cambió, para que el socio arranque con el peso nuevo.</summary>
+    private void CambiarPeso(Rutina rutina, RutinaEjercicio ejercicio, decimal? peso)
+    {
+        if (ejercicio.PesoSugerido == peso) return;
+        ejercicio.PesoSugerido = peso;
+        if (rutina.Estado == EstadoRutina.Activa) ejercicio.FechaPesoSugerido = reloj.AhoraUtc;
     }
 
     public async Task<RutinaDto> ActivarAsync(int id)
@@ -316,7 +348,8 @@ public class RutinaService(
                 ej.RepeticionesMin = pe.Segundos is null ? pe.RepeticionesMin : null;
                 ej.RepeticionesMax = pe.Segundos is null && pe.RepeticionesMax != pe.RepeticionesMin ? pe.RepeticionesMax : null;
                 ej.Segundos = pe.Segundos;
-                ej.PesoSugerido = pe.PesoSugerido;
+                if (pe.Id is null) ej.PesoSugerido = pe.PesoSugerido;
+                else CambiarPeso(rutina, ej, pe.PesoSugerido);
                 ej.DescansoSegundos = pe.DescansoSegundos;
                 ej.Nota = string.IsNullOrWhiteSpace(pe.Nota) ? null : pe.Nota.Trim();
                 ejerciciosDelDia.Add(ej);
