@@ -141,7 +141,7 @@ Decisiones de implementación (Fase 7):
 
 ## Datos de desarrollo y pruebas
 - `dotnet run -- --reset-db` (solo Development) borra la base, migra y carga el seed base. `dotnet run -- --demo` la borra y carga datos de demo realistas (`DemoSeeder`: profes, ~70 socios con casos de prueba, cuotas, pagos, asistencias, rutinas, gastos de 12 meses, gamificación). Todos con la contraseña `SeedDev:Password`.
-- Las pruebas automáticas corren contra una base aparte (`gymapp_pruebas`), nunca contra la de desarrollo.
+- **Pruebas automáticas:** `node pruebas/correr.mjs` (ver `pruebas/README.md`). Corren contra una base aparte (`gymapp_pruebas`, se borra en cada corrida), nunca contra la de desarrollo. Correrlas antes de cada commit y sumar controles con cada cambio de reglas.
 - `Seguridad:IntentosAuthPorMinuto` (20) es el límite de intentos de login por minuto; las pruebas lo suben.
 
 ### Alertas automáticas
