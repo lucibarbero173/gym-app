@@ -1,6 +1,7 @@
 import { ClipboardList, TrendingUp } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { alumnosApi, rutinasApi } from '../../api/entrenamiento'
+import { useVersion } from '../../auth/useAuth'
 import { ActualizarPeso } from '../../components/ActualizarPeso'
 import { ProgresoEjercicios } from '../../components/Progreso'
 import { Alerta, Badge, Cargando, Dato, PageHeader, Tarjeta, Vacio } from '../../components/ui'
@@ -13,6 +14,7 @@ import { TarjetaLogros } from '../../components/TarjetaLogros'
 /** Ficha del alumno para el profesor: sin datos sensibles. */
 export function AlumnoFicha() {
   const id = Number(useParams().id)
+  const { usaRutinas } = useVersion()
   const { datos: a, error, cargando, recargar } = useCarga(() => alumnosApi.obtener(id), [id])
   const activa = a?.rutinas.find((r) => r.estado === 'Activa')
   const progreso = useCarga(() => (activa ? rutinasApi.progreso(activa.id) : Promise.resolve([])), [activa?.id])
@@ -32,7 +34,7 @@ export function AlumnoFicha() {
         }
         subtitulo={[a.edad !== null && `${a.edad} años`, `${a.visitasEsteMes} visitas este mes`, a.ultimaVisita && `última: ${fechaHora(a.ultimaVisita)}`].filter(Boolean).join(' · ')}
         acciones={
-          a.estado === 'Activo' && (
+          usaRutinas && a.estado === 'Activo' && (
             <Link to={`/profesor/rutinas/nueva?socio=${a.id}`} className="btn btn-primario">
               <ClipboardList size={18} /> Nueva rutina
             </Link>
@@ -40,7 +42,7 @@ export function AlumnoFicha() {
         }
       />
 
-      {a.sugerencias.map((s) => (
+      {usaRutinas && a.sugerencias.map((s) => (
         <div key={s.rutinaEjercicioId} className="alerta alerta-aviso" role="status">
           <TrendingUp size={18} aria-hidden />
           <span className="alerta-texto">
@@ -52,7 +54,7 @@ export function AlumnoFicha() {
       ))}
 
       <div className="ficha-grilla">
-        <Tarjeta titulo="Rutinas">
+        {usaRutinas && <Tarjeta titulo="Rutinas">
           {a.rutinas.length === 0 && <Vacio>Todavía no tiene rutinas.</Vacio>}
           <ul className="lista-simple">
             {a.rutinas.map((r) => (
@@ -67,7 +69,7 @@ export function AlumnoFicha() {
               </li>
             ))}
           </ul>
-        </Tarjeta>
+        </Tarjeta>}
 
         <TarjetaLogros socioId={a.id} comoProfesor />
 
@@ -81,15 +83,15 @@ export function AlumnoFicha() {
           </dl>
         </Tarjeta>
 
-        <Tarjeta titulo="Progreso" subtitulo={activa ? `Ejercicios de "${activa.nombre}"` : 'Sin rutina activa'}>
+        {usaRutinas && <Tarjeta titulo="Progreso" subtitulo={activa ? `Ejercicios de "${activa.nombre}"` : 'Sin rutina activa'}>
           <Alerta>{progreso.error}</Alerta>
           {progreso.cargando && !progreso.datos && <Cargando />}
           {progreso.datos && <ProgresoEjercicios progreso={progreso.datos} />}
-        </Tarjeta>
+        </Tarjeta>}
 
-        <Tarjeta titulo="Últimos entrenamientos">
+        {usaRutinas && <Tarjeta titulo="Últimos entrenamientos">
           <SesionesLista sesiones={a.ultimasSesiones} />
-        </Tarjeta>
+        </Tarjeta>}
 
         {a.fotosCompartidas && <FotosAlumno socioId={a.id} nombre={a.nombre} />}
       </div>

@@ -100,32 +100,36 @@ try {
   const claveDev = clave()
   logAbierto = openSync(log, 'w')
   console.log(`Levantando la API con la base ${BASE}…`)
-  api = spawn('dotnet', [join(salida, 'GymApp.Api.dll'), '--urls', url, '--reset-db'], {
-    cwd: proyecto,
-    stdio: ['ignore', logAbierto, logAbierto],
-    env: {
-      ...process.env,
-      ASPNETCORE_ENVIRONMENT: 'Development',
-      ConnectionStrings__Default: conexion,
-      Jwt__Key: randomBytes(48).toString('hex'),
-      SeedAdmin__Email: 'admin@gym.local',
-      SeedAdmin__Password: claveAdmin,
-      SeedDev__Password: claveDev,
-      // Sin cuenta de email: las pruebas nunca mandan un email de verdad.
-      Email__Usuario: '',
-      Email__Password: '',
-      Almacenamiento__Ruta: join(temporal, 'archivos'),
-      Seguridad__IntentosAuthPorMinuto: '1000',
-    },
-  })
+  const levantar = async (conActividades, ...opciones) => {
+    api = spawn('dotnet', [join(salida, 'GymApp.Api.dll'), '--urls', url, ...opciones], {
+      cwd: proyecto,
+      stdio: ['ignore', logAbierto, logAbierto],
+      env: {
+        ...process.env,
+        Gimnasio__ConActividades: String(conActividades),
+        ASPNETCORE_ENVIRONMENT: 'Development',
+        ConnectionStrings__Default: conexion,
+        Jwt__Key: randomBytes(48).toString('hex'),
+        SeedAdmin__Email: 'admin@gym.local',
+        SeedAdmin__Password: claveAdmin,
+        SeedDev__Password: claveDev,
+        // Sin cuenta de email: las pruebas nunca mandan un email de verdad.
+        Email__Usuario: '',
+        Email__Password: '',
+        Almacenamiento__Ruta: join(temporal, 'archivos'),
+        Seguridad__IntentosAuthPorMinuto: '1000',
+      },
+    })
 
-  let lista = false
-  for (let i = 0; i < 120 && !lista; i++) {
-    if (api.exitCode !== null) throw new Error('La API se cerró al arrancar.')
-    await esperar(500)
-    lista = await fetch(url + '/api/auth/me').then((r) => r.status === 401, () => false)
+    let lista = false
+    for (let i = 0; i < 120 && !lista; i++) {
+      if (api.exitCode !== null) throw new Error('La API se cerró al arrancar.')
+      await esperar(500)
+      lista = await fetch(url + '/api/auth/me').then((r) => r.status === 401, () => false)
+    }
+    if (!lista) throw new Error('La API no respondió a tiempo.')
   }
-  if (!lista) throw new Error('La API no respondió a tiempo.')
+  await levantar(false, '--reset-db')
 
   const psql = buscarPsql()
   const env = {
@@ -140,6 +144,13 @@ try {
   let controles = 0
   let conFallas = 0
   for (const archivo of readdirSync(aqui).filter((f) => /^\d\d-.*\.mjs$/.test(f)).sort()) {
+    // Desde acá, la misma base con la versión con actividades (como un gimnasio que se pasa).
+    if (archivo.startsWith('09-')) {
+      const cerrada = new Promise((r) => api.once('exit', r))
+      api.kill()
+      await cerrada
+      await levantar(true)
+    }
     const r = spawnSync(process.execPath, [join(aqui, archivo)], { env, encoding: 'utf8', timeout: 180_000 })
     const total = Number(r.stdout.match(/^TOTAL (\d+) controles/m)?.[1] ?? 0)
     controles += total

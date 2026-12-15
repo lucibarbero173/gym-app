@@ -2,7 +2,7 @@ import { miApi } from '../../api/mi'
 import type { Membresia } from '../../api/tipos'
 import { useAuth } from '../../auth/useAuth'
 import { Alerta, Badge, Cargando, PageHeader, Tarjeta } from '../../components/ui'
-import { diasTexto, fecha, pesos, textoSituacion, tonoSituacion } from '../../utils/formato'
+import { diasTexto, fecha, pesos, textoActividades, textoSituacion, tonoSituacion } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 import { AvisoEmail } from './AvisoEmail'
 import { OcupacionIndicador } from '../../components/Ocupacion'
@@ -84,6 +84,7 @@ function CuotaActual({ m }: { m: Membresia }) {
         <Badge tono={tonoSituacion[m.situacion]}>{textoSituacion[m.situacion]}</Badge>
       </div>
       <p className="cuota-plan">{m.planNombre}</p>
+      {m.actividades.length > 0 && <p className="texto-suave">Incluye {textoActividades(m.actividades)}</p>}
       <p className="cuota-dias">{diasTexto(m.diasRestantes)}</p>
       <dl className="datos">
         <div className="dato">

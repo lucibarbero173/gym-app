@@ -29,7 +29,8 @@ public record MembresiaDto(
     decimal Saldo,
     EstadoMembresia Estado,
     SituacionCuota Situacion,
-    int DiasRestantes);
+    int DiasRestantes,
+    IReadOnlyList<ParteActividadDto> Actividades);
 
 public record CrearMembresiaRequest(
     [Required(ErrorMessage = "Elegí un plan.")] int? PlanId,

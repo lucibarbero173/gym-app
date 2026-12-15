@@ -5,12 +5,14 @@ import { pagosApi } from '../../api/pagos'
 import { sociosApi } from '../../api/socios'
 import type { Membresia, Pago, SocioDetalle } from '../../api/tipos'
 import { Pencil, ShieldAlert } from 'lucide-react'
+import { useVersion } from '../../auth/useAuth'
 import { Alerta, Badge, Cargando, Dato, PageHeader, Tarjeta, Vacio } from '../../components/ui'
 import {
   diasTexto,
   fecha,
   fechaHora,
   pesos,
+  textoActividades,
   textoMedio,
   textoSituacion,
   tonoEstadoPago,
@@ -56,6 +58,8 @@ export function SocioFicha() {
       setAviso({ tipo: 'error', texto: mensajeError(e) })
     }
   }
+
+  const { usaRutinas } = useVersion()
 
   if (socio.cargando && !socio.datos) return <Cargando />
   if (socio.error) return <Alerta>{socio.error}</Alerta>
@@ -139,7 +143,10 @@ export function SocioFicha() {
             {lista.map((m) => (
               <li key={m.id} className={m.estado === 'Cancelada' ? 'cancelada' : ''}>
                 <div className="cuota-principal">
-                  <strong>{m.planNombre}</strong>
+                  <span>
+                    <strong>{m.planNombre}</strong>
+                    {m.actividades.length > 0 && <div className="texto-suave texto-chico">{textoActividades(m.actividades)}</div>}
+                  </span>
                   <Badge tono={tonoSituacion[m.situacion]}>{textoSituacion[m.situacion]}</Badge>
                 </div>
                 <div className="texto-suave">
@@ -238,7 +245,7 @@ export function SocioFicha() {
           )}
         </Tarjeta>
 
-        <TarjetaRutinas socioId={id} />
+        {usaRutinas && <TarjetaRutinas socioId={id} />}
 
         <TarjetaHistorial socioId={id} />
       </div>

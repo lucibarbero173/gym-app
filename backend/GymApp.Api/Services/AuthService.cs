@@ -4,6 +4,7 @@ using GymApp.Api.Models;
 using GymApp.Api.Services.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace GymApp.Api.Services;
 
@@ -25,6 +26,8 @@ public class AuthService(
     ITokenService tokenService,
     IEmailCuentaService emailCuenta,
     IHistorialService historial,
+    IActividadService actividades,
+    IOptions<GimnasioOptions> gimnasio,
     ILogger<AuthService> logger) : IAuthService
 {
     private const string CredencialesInvalidas = "Email o contraseña incorrectos.";
@@ -135,7 +138,8 @@ public class AuthService(
             ? await db.Profesores.AsNoTracking().Where(p => p.UsuarioId == usuario.Id).Select(p => p.Nombre + " " + p.Apellido).FirstOrDefaultAsync()
             : null;
         var nombre = socio is not null ? $"{socio.Nombre} {socio.Apellido}" : profesor ?? rol;
-        return new UsuarioDto(usuario.Id, usuario.Email!, nombre, rol, socio?.Id, usuario.EmailConfirmed);
+        return new UsuarioDto(usuario.Id, usuario.Email!, nombre, rol, socio?.Id, usuario.EmailConfirmed,
+            gimnasio.Value.ConActividades, await actividades.UsaRutinasAsync(socio?.Id));
     }
 
     private async Task<string> NombreAsync(ApplicationUser usuario) =>

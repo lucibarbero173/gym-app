@@ -6,7 +6,10 @@ public record LoginRequest(
     [Required(ErrorMessage = "Ingresá tu email."), EmailAddress(ErrorMessage = "El email no es válido.")] string Email,
     [Required(ErrorMessage = "Ingresá tu contraseña.")] string Password);
 
-public record UsuarioDto(Guid Id, string Email, string Nombre, string Rol, int? SocioId, bool EmailConfirmado);
+/// <param name="ConActividades">El gimnasio usa la versión con actividades.</param>
+/// <param name="UsaRutinas">Si corresponde mostrarle las rutinas: al socio, según su plan; al personal, según las actividades del gimnasio.</param>
+public record UsuarioDto(
+    Guid Id, string Email, string Nombre, string Rol, int? SocioId, bool EmailConfirmado, bool ConActividades, bool UsaRutinas);
 
 public record LoginResponse(string Token, DateTime ExpiraUtc, UsuarioDto Usuario);
 

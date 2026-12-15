@@ -3,6 +3,7 @@ import { createElement, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { misLogrosApi } from '../../api/gamificacion'
 import type { Canje, DesafioSocio, MedallaProgreso, Premio } from '../../api/tipos'
+import { useVersion } from '../../auth/useAuth'
 import { Alerta, Badge, Cargando, Modal, PageHeader, Tarjeta, Vacio } from '../../components/ui'
 import { fecha, fechaHora } from '../../utils/formato'
 import {
@@ -28,6 +29,7 @@ const pestanias = [
 type Pestania = (typeof pestanias)[number][0]
 
 export function Logros() {
+  const { usaRutinas } = useVersion()
   const [params, setParams] = useSearchParams()
   const tab = (pestanias.find(([k]) => k === params.get('tab'))?.[0] ?? 'medallas') as Pestania
   const resumen = useCarga(() => misLogrosApi.resumen(), [])
@@ -35,7 +37,10 @@ export function Logros() {
 
   return (
     <>
-      <PageHeader titulo="Logros" subtitulo="Sumás puntos por cada día que venís, por registrar tu rutina y por las medallas y desafíos" />
+      <PageHeader
+        titulo="Logros"
+        subtitulo={`Sumás puntos por cada día que venís${usaRutinas ? ', por registrar tu rutina' : ''} y por las medallas y desafíos`}
+      />
       {r && (
         <div className="logros-cabecera">
           <div>

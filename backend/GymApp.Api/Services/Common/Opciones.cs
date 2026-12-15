@@ -37,6 +37,12 @@ public class GimnasioOptions
     public int DiasAvisoVencimiento { get; set; } = 7;
 
     /// <summary>
+    /// Versión con actividades: los planes son de una actividad o combinados, y las rutinas se muestran
+    /// solo a quien hace una actividad que las usa. Apagado, es la versión de un gimnasio solo.
+    /// </summary>
+    public bool ConActividades { get; set; }
+
+    /// <summary>
     /// Día del mes hasta el cual (inclusive) se puede pagar la cuota sin que se bloquee el acceso.
     /// Aplica al mes en que empieza la cuota; si empieza después de ese día, se paga el día de inicio.
     /// </summary>

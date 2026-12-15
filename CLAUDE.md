@@ -62,6 +62,15 @@ Nombre, Apellido, Teléfono, DNI (único), Fecha de nacimiento, Email (único, s
 - **Plan:** nombre, precio, duración en días y cantidad de accesos (o ilimitado).
 - **Membresía:** socio, plan, fecha de inicio, fecha de vencimiento, precio (copiado del plan, editable para descuentos) y estado (Activa / Cancelada). La situación de la cuota (Vigente, Por vencer, Vencida, Futura) y el saldo se calculan, no se guardan. Una renovación es una membresía nueva que empieza el día siguiente al vencimiento anterior.
 
+### Versión con actividades
+- Es la misma app con un interruptor por instalación: `Gimnasio:ConActividades` (apagado = versión gimnasio, sin cambios). Lo define quien instala, no el admin. El front lo recibe en `UsuarioDto` (`ConActividades`, `UsaRutinas`) y lo lee con `useVersion()`; se refresca al abrir la app.
+- **Actividad** (`/api/actividades`, 404 si está apagado): nombre y `UsaRutinas`. No se borra, se desactiva; no se puede si la usa un plan activo.
+- **Plan individual o combinado:** `PlanActividad` guarda la parte del precio de cada actividad; las partes tienen que sumar el precio. El socio sigue teniendo **una sola cuota a la vez** y entra cuando quiere: no se controla a qué actividad va.
+- `MembresiaActividad` copia el reparto al asignar la cuota, en proporción al precio acordado (`RepartoActividades`, sin perder centavos). Cambiar el plan no mueve los números anteriores. La primera vez que un plan viejo recibe actividades, se completan sus cuotas que no tenían ninguna.
+- **Gym Intelligence:** socios e ingresos del mes por actividad. El del combinado cuenta en cada una y su pago se reparte; la suma da los ingresos del mes. Lo que no tiene actividad figura como "Sin actividad".
+- **Rutinas opcionales:** el socio ve la sección si tiene una rutina activa o si su cuota incluye una actividad que las usa. El personal, si alguna actividad activa las usa (o si todavía no cargó ninguna). Es solo de pantalla: la API de rutinas no cambia.
+- No hay clases con cupo ni reservas (posible segunda etapa).
+
 ### Pagos
 Importe, fecha, medio de pago (efectivo, transferencia, tarjeta, Mercado Pago) y estado (pendiente, pagado, anulado). Cada pago va asociado a una membresía.
 
@@ -135,6 +144,7 @@ Decisiones de implementación (Fase 7):
 ## Datos de desarrollo y pruebas
 - `dotnet run -- --reset-db` (solo Development) borra la base, migra y carga el seed base. `dotnet run -- --demo` la borra y carga datos de demo realistas (`DemoSeeder`: profes, ~70 socios con casos de prueba, cuotas, pagos, asistencias, rutinas, gastos de 12 meses, gamificación). Todos con la contraseña `SeedDev:Password`.
 - **Pruebas automáticas:** `node pruebas/correr.mjs` (ver `pruebas/README.md`). Corren contra una base aparte (`gymapp_pruebas`, se borra en cada corrida), nunca contra la de desarrollo. Correrlas antes de cada commit y sumar controles con cada cambio de reglas.
+- Con `Gimnasio__ConActividades=true`, `--demo` carga además actividades y planes combinados.
 - `Seguridad:IntentosAuthPorMinuto` (20) es el límite de intentos de login por minuto; las pruebas lo suben.
 
 ### Alertas automáticas

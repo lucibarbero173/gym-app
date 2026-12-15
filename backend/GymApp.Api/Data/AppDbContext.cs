@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
     public DbSet<Socio> Socios => Set<Socio>();
     public DbSet<Plan> Planes => Set<Plan>();
+    public DbSet<Actividad> Actividades => Set<Actividad>();
     public DbSet<Membresia> Membresias => Set<Membresia>();
     public DbSet<Pago> Pagos => Set<Pago>();
     public DbSet<Historial> Historial => Set<Historial>();

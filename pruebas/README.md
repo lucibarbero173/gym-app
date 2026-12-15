@@ -14,6 +14,7 @@ Hace falta Node, el SDK de .NET, PostgreSQL prendido y `ConnectionStrings:Defaul
 1. Compila en una carpeta temporal y levanta otra copia de la API en un puerto libre: se puede correr con la de desarrollo abierta.
 2. **Borra y vuelve a crear la base `gymapp_pruebas`.** El nombre está fijo en el código: la base de desarrollo no se toca.
 3. Corre los archivos en orden, uno por fase. Cada uno parte de lo que dejaron los anteriores, por eso no se corren sueltos.
+   Desde `09-actividades.mjs` la API se reinicia con la misma base en la versión con actividades.
 4. Apaga la API. Si algo falló, termina con error y deja el log en la carpeta temporal.
 
 Las contraseñas se inventan en cada corrida y no se manda ningún email.

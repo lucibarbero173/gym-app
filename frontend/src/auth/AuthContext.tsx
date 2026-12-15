@@ -61,6 +61,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     guardar({ ...sesion, usuario })
   }, [sesion, guardar])
 
+  // Al abrir la app se actualizan los datos guardados: el plan del socio o la versión del gimnasio pueden haber cambiado.
+  useEffect(() => {
+    const guardada = leerSesion()
+    if (!guardada) return
+    authApi.me().then(
+      (usuario) => {
+        if (leerSesion()?.token === guardada.token) guardar({ ...guardada, usuario })
+      },
+      () => {
+        /* sin conexión: sigue con lo guardado; si el token no sirve, el cliente cierra la sesión */
+      },
+    )
+  }, [guardar])
+
   const value = useMemo(
     () => ({ usuario: sesion?.usuario ?? null, login, logout, refrescar }),
     [sesion, login, logout, refrescar],

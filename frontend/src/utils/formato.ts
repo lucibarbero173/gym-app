@@ -111,6 +111,9 @@ export function textoSegundos(s: number | null): string {
 
 export const kg = (n: number | null) => (n === null ? '—' : `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} kg`)
 
+/** "Musculación + Boxeo". */
+export const textoActividades = (actividades: { nombre: string }[]) => actividades.map((a) => a.nombre).join(' + ')
+
 /** Peso que usó en un ejercicio: "27,5 kg", o "25–27,5 kg" si varió entre series. Null si fue sin peso. */
 export function textoPesos(series: { peso: number | null }[]): string | null {
   const pesos = series.map((s) => s.peso).filter((p): p is number => !!p)

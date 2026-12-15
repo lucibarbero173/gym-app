@@ -1,4 +1,5 @@
 import { CalendarClock, Dumbbell, LayoutDashboard, Users, Wrench } from 'lucide-react'
+import { useVersion } from '../auth/useAuth'
 import { Shell, type ItemNav } from '../components/Shell'
 
 const items: ItemNav[] = [
@@ -10,5 +11,6 @@ const items: ItemNav[] = [
 ]
 
 export function ProfesorLayout() {
-  return <Shell items={items} rutaPerfil="/profesor/cuenta" />
+  const { usaRutinas } = useVersion()
+  return <Shell items={usaRutinas ? items : items.filter((i) => i.to !== '/profesor/ejercicios')} rutaPerfil="/profesor/cuenta" />
 }

@@ -48,7 +48,7 @@ public class MembresiaService(
         if (socio.Estado == EstadoSocio.Inactivo)
             throw new ReglaNegocioException("El socio está inactivo. Reactivalo antes de asignarle un plan.");
 
-        var plan = await db.Planes.FirstOrDefaultAsync(p => p.Id == request.PlanId)
+        var plan = await db.Planes.Include(p => p.Actividades).FirstOrDefaultAsync(p => p.Id == request.PlanId)
             ?? throw new NoEncontradoException("El plan no existe.");
         if (!plan.Activo)
             throw new ReglaNegocioException("El plan está desactivado.");
@@ -84,6 +84,7 @@ public class MembresiaService(
             Estado = EstadoMembresia.Activa,
             FechaCreacion = reloj.AhoraUtc
         };
+        membresia.Actividades.AddRange(PlanService.ParaCuota(plan, membresia.Precio));
         db.Membresias.Add(membresia);
         await db.SaveChangesAsync();
 
@@ -169,6 +170,8 @@ public class MembresiaService(
             SocioDni = m.Socio.Dni,
             m.PlanId, PlanNombre = m.Plan.Nombre, m.Plan.CantidadAccesos,
             m.FechaInicio, m.FechaVencimiento, m.Precio, m.Estado,
+            Actividades = m.Actividades.OrderByDescending(a => a.Importe).ThenBy(a => a.Actividad.Nombre)
+                .Select(a => new ParteActividadDto(a.ActividadId, a.Actividad.Nombre, a.Importe)).ToList(),
             Pagado = m.Pagos.Where(p => p.Estado == EstadoPago.Pagado).Sum(p => (decimal?)p.Importe) ?? 0,
             Pendiente = m.Pagos.Where(p => p.Estado == EstadoPago.Pendiente).Sum(p => (decimal?)p.Importe) ?? 0
         }).ToListAsync();
@@ -179,7 +182,8 @@ public class MembresiaService(
             f.Estado == EstadoMembresia.Cancelada ? 0 : Math.Max(0, f.Precio - f.Pagado),
             f.Estado,
             CuotaCalculo.Situacion(f.Estado, f.FechaInicio, f.FechaVencimiento, hoy, _diasAviso),
-            CuotaCalculo.DiasRestantes(f.FechaVencimiento, hoy))).ToList();
+            CuotaCalculo.DiasRestantes(f.FechaVencimiento, hoy),
+            f.Actividades)).ToList();
     }
 
     private static string F(DateOnly fecha) => fecha.ToString("dd/MM/yyyy");

@@ -34,4 +34,6 @@ public class Membresia
     public DateTime FechaCreacion { get; set; }
 
     public List<Pago> Pagos { get; set; } = [];
+
+    public List<MembresiaActividad> Actividades { get; set; } = [];
 }

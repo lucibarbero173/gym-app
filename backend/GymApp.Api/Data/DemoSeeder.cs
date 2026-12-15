@@ -72,12 +72,28 @@ public static class DemoSeeder
         var ej = await db.Ejercicios.ToDictionaryAsync(e => e.Nombre, e => e.Id);
 
         // ---------- Planes ----------
-        var planes = new[]
-        {
+        var conActividades = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GimnasioOptions>>().Value.ConActividades;
+        List<Plan> planes =
+        [
             new Plan { Nombre = "Mensual libre", Precio = 30000, DuracionDias = 30, CantidadAccesos = null },
             new Plan { Nombre = "Mensual 3 veces por semana", Precio = 24000, DuracionDias = 30, CantidadAccesos = 12 },
             new Plan { Nombre = "Trimestral libre", Precio = 81000, DuracionDias = 90, CantidadAccesos = null }
-        };
+        ];
+        if (conActividades)
+        {
+            Actividad A(string nombre, bool usaRutinas = false) => new() { Nombre = nombre, UsaRutinas = usaRutinas };
+            var (musculacion, boxeo, spinning, gap, funcional) = (A("Musculación", true), A("Boxeo"), A("Spinning"), A("GAP"), A("Funcional"));
+            foreach (var plan in planes) plan.Actividades.Add(new PlanActividad { Actividad = musculacion, Importe = plan.Precio });
+            Plan Con(string nombre, int? accesos, params (Actividad Actividad, decimal Importe)[] partes) => new()
+            {
+                Nombre = nombre, Precio = partes.Sum(p => p.Importe), DuracionDias = 30, CantidadAccesos = accesos,
+                Actividades = partes.Select(p => new PlanActividad { Actividad = p.Actividad, Importe = p.Importe }).ToList()
+            };
+            planes.Add(Con("Musculación + Boxeo libre", null, (musculacion, 35000), (boxeo, 15000)));
+            planes.Add(Con("Boxeo libre", null, (boxeo, 28000)));
+            planes.Add(Con("Spinning 8 clases", 8, (spinning, 22000)));
+            planes.Add(Con("GAP + Funcional", null, (gap, 18000), (funcional, 16000)));
+        }
         db.Planes.AddRange(planes);
         await db.SaveChangesAsync();
 
@@ -152,6 +168,19 @@ public static class DemoSeeder
             int? profe = rnd.NextDouble() < 0.8 ? rnd.Next(3) : null;
             defs.Add(new Def(nombre, apellido, $"{SinAcentos(nombre).ToLowerInvariant()}.{SinAcentos(apellido).ToLowerInvariant()}@gym.local",
                 perfil, cuotas, plan, profe, mujer, rnd.Next(-6, 7)));
+        }
+
+        if (conActividades)
+        {
+            // Los que no tienen profe hacen otras actividades; parte de los demás tiene el combinado.
+            int[] otros = [4, 5, 6];
+            var n = 0;
+            for (var i = 0; i < defs.Count; i++)
+            {
+                if (defs[i].PlanIdx == 2) continue; // trimestral: cambiarle la duración le movería las fechas
+                if (defs[i].ProfeIdx is null) defs[i] = defs[i] with { PlanIdx = otros[n++ % otros.Length] };
+                else if (i == 0 || (i >= 10 && i % 3 == 0)) defs[i] = defs[i] with { PlanIdx = 3 };
+            }
         }
 
         // ---------- Plantillas de rutina ----------
@@ -274,7 +303,8 @@ public static class DemoSeeder
                 var m = new Membresia
                 {
                     PlanId = plan.Id, FechaInicio = inicio, FechaVencimiento = inicio.AddDays(dur - 1), Precio = plan.Precio,
-                    FechaCreacion = Momento(inicio, 9, rnd.Next(0, 59))
+                    FechaCreacion = Momento(inicio, 9, rnd.Next(0, 59)),
+                    Actividades = [.. PlanService.ParaCuota(plan, plan.Precio)]
                 };
                 var impaga = d.Perfil == Perfil.Deudor && i == d.Cuotas - 1;
                 if (!impaga)

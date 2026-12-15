@@ -1,4 +1,5 @@
 import { Activity, CalendarCheck, ClipboardList, House, QrCode, Trophy, Wallet } from 'lucide-react'
+import { useVersion } from '../auth/useAuth'
 import { Shell, type ItemNav } from '../components/Shell'
 import type { ItemMenu } from '../components/UserMenu'
 
@@ -10,6 +11,9 @@ const items: ItemNav[] = [
   { to: '/socio/logros', texto: 'Logros', icono: Trophy },
 ]
 
+/** Si su plan no usa rutinas, en ese lugar van las asistencias (el QR queda siempre en el medio). */
+const itemsSinRutina = items.map((i) => (i.to === '/socio/rutina' ? { to: '/socio/asistencias', texto: 'Asistencias', icono: CalendarCheck } : i))
+
 const menuExtra: ItemMenu[] = [
   { to: '/socio/asistencias', texto: 'Mis asistencias', icono: CalendarCheck },
   { to: '/socio/pagos', texto: 'Mis pagos', icono: Wallet },
@@ -17,5 +21,6 @@ const menuExtra: ItemMenu[] = [
 
 /** En el celular, navegación abajo; en pantallas grandes, barra lateral. */
 export function SocioLayout() {
-  return <Shell items={items} rutaPerfil="/socio/datos" navInferior menuExtra={menuExtra} />
+  const { usaRutinas } = useVersion()
+  return <Shell items={usaRutinas ? items : itemsSinRutina} rutaPerfil="/socio/datos" navInferior menuExtra={menuExtra} />
 }

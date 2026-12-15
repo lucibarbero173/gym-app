@@ -21,6 +21,10 @@ for (const ruta of ['/socios', '/planes', '/pagos', '/membresias?situacion=ConDe
   r = await req(carla, 'GET', ruta); ok(`profe → 403 en ${ruta}`, r.s === 403, msg(r))
 }
 
+// ---------- Versión sin actividades ----------
+r = await req(admin, 'GET', '/auth/me'); ok('versión gimnasio: sin actividades y con rutinas', r.d.conActividades === false && r.d.usaRutinas === true, msg(r))
+r = await req(admin, 'GET', '/actividades'); ok('versión gimnasio: no hay actividades → 404', r.s === 404, msg(r))
+
 // ---------- Socios ----------
 const ana = {
   nombre: 'Ana', apellido: 'Gómez', dni: '35999888', email: 'Ana@Example.com', telefono: '11 4444',

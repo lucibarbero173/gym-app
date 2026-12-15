@@ -118,6 +118,7 @@ builder.Services.AddScoped<IEmailCuentaService, EmailCuentaService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISocioService, SocioService>();
 builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<IActividadService, ActividadService>();
 builder.Services.AddScoped<IMembresiaService, MembresiaService>();
 builder.Services.AddScoped<IPagoService, PagoService>();
 builder.Services.AddScoped<IResumenService, ResumenService>();

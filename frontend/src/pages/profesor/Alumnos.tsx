@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { alumnosApi } from '../../api/entrenamiento'
+import { useVersion } from '../../auth/useAuth'
 import { Alerta, Badge, Cargando, PageHeader, Vacio } from '../../components/ui'
 import { fecha, tonoEstadoSocio } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
@@ -15,22 +16,23 @@ const haceDias = (iso: string | null) => {
 /** Mis alumnos (a los que les armé una rutina) y buscador de todos los socios activos para armar una nueva. */
 export function Alumnos() {
   const [params, setParams] = useSearchParams()
-  const todos = params.get('ver') === 'buscar'
+  const { usaRutinas } = useVersion()
+  const todos = !usaRutinas || params.get('ver') === 'buscar'
   const [busqueda, setBusqueda] = useState('')
   const q = busqueda.trim()
   const { datos, error, cargando } = useCarga(() => alumnosApi.listar({ busqueda: q || undefined, todos }), [q, todos])
 
   return (
     <>
-      <PageHeader titulo="Alumnos" subtitulo={todos ? 'Buscá a cualquier socio activo para armarle una rutina' : 'Socios a los que les armaste una rutina'} />
-      <div className="pestanias" role="tablist">
+      <PageHeader titulo="Alumnos" subtitulo={!usaRutinas ? 'Buscá a cualquier socio activo' : todos ? 'Buscá a cualquier socio activo para armarle una rutina' : 'Socios a los que les armaste una rutina'} />
+      {usaRutinas && <div className="pestanias" role="tablist">
         <button role="tab" aria-selected={!todos} className={!todos ? 'activa' : ''} onClick={() => setParams({}, { replace: true })}>
           Mis alumnos
         </button>
         <button role="tab" aria-selected={todos} className={todos ? 'activa' : ''} onClick={() => setParams({ ver: 'buscar' }, { replace: true })}>
           Buscar socio
         </button>
-      </div>
+      </div>}
       <div className="filtros">
         <div className="buscador">
           <Search size={18} />
@@ -69,12 +71,12 @@ export function Alumnos() {
                   </strong>{' '}
                   {a.estado !== 'Activo' && <Badge tono={tonoEstadoSocio[a.estado]}>{a.estado}</Badge>}
                   <div className="texto-suave">
-                    {a.rutinaActiva ? `${a.rutinaActiva}${a.esMiAlumno ? '' : ` (de ${a.profesorRutina})`}` : 'Sin rutina activa'}
+                    {!usaRutinas ? null : a.rutinaActiva ? `${a.rutinaActiva}${a.esMiAlumno ? '' : ` (de ${a.profesorRutina})`}` : 'Sin rutina activa'}
                   </div>
                 </div>
                 <div className="alumno-meta texto-suave">
                   <span>Vino: {haceDias(a.ultimaVisita)}</span>
-                  <span>Entrenó: {a.ultimaSesion ? fecha(a.ultimaSesion) : '—'}</span>
+                  {usaRutinas && <span>Entrenó: {a.ultimaSesion ? fecha(a.ultimaSesion) : '—'}</span>}
                 </div>
               </Link>
             </li>

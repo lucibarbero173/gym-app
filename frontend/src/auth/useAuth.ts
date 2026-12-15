@@ -17,6 +17,12 @@ export function useAuth() {
   return ctx
 }
 
+/** Qué versión usa el gimnasio y si a este usuario le corresponde ver las rutinas. */
+export function useVersion() {
+  const { usuario } = useAuth()
+  return { conActividades: usuario?.conActividades === true, usaRutinas: usuario?.usaRutinas !== false }
+}
+
 /** Pantalla de inicio de cada rol. */
 export function rutaInicio(rol: Rol): string {
   return rol === 'Administrador' ? '/admin' : rol === 'Profesor' ? '/profesor' : '/socio'

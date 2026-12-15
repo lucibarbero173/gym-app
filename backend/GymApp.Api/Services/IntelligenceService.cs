@@ -18,7 +18,8 @@ public class IntelligenceService(
     AppDbContext db,
     IRiesgoService riesgo,
     IReloj reloj,
-    IOptions<NegocioOptions> negocio) : IIntelligenceService
+    IOptions<NegocioOptions> negocio,
+    IOptions<GimnasioOptions> gimnasio) : IIntelligenceService
 {
     private readonly NegocioOptions _op = negocio.Value;
 
@@ -57,7 +58,8 @@ public class IntelligenceService(
             riesgos.Count(r => r.Nivel == NivelRiesgo.Medio),
             riesgos.Where(r => r.Nivel != NivelRiesgo.Bajo).Take(5).ToList());
 
-        return new IntelligenceDto(inicio.ToString("yyyy-MM"), esActual, socios, finanzas, uso, profesores, resumenRiesgo);
+        return new IntelligenceDto(inicio.ToString("yyyy-MM"), esActual, socios, finanzas, uso, profesores, resumenRiesgo,
+            gimnasio.Value.ConActividades ? await ActividadesAsync(inicio, fin) : null);
     }
 
     public async Task<IReadOnlyList<IntelligenceMesDto>> SerieAsync(int meses)
@@ -222,6 +224,42 @@ public class IntelligenceService(
         var esperadas = Math.Round(porRenovar.Sum() * (decimal)tasa, 2);
 
         return new ProyeccionDto(cobrado + saldoMes + esperadas, cobrado, saldoMes, esperadas, porRenovar.Count, Math.Round(tasa * 100, 1));
+    }
+
+    // ---------- Actividades ----------
+
+    private const string SinActividad = "Sin actividad";
+
+    /// <summary>Socios e ingresos del mes por actividad. Los ingresos suman lo mismo que el total del mes.</summary>
+    private async Task<IReadOnlyList<ActividadMesDto>> ActividadesAsync(DateOnly inicio, DateOnly fin)
+    {
+        var desde = reloj.InicioDelDiaUtc(inicio);
+        var hasta = reloj.InicioDelDiaUtc(fin.AddDays(1));
+        var cuotas = await db.Membresias.AsNoTracking()
+            .Where(m => (m.Estado == EstadoMembresia.Activa && m.FechaInicio <= fin && m.FechaVencimiento >= inicio)
+                || m.Pagos.Any(p => p.Estado == EstadoPago.Pagado && p.Fecha >= desde && p.Fecha < hasta))
+            .Select(m => new
+            {
+                m.SocioId,
+                Vigente = m.Estado == EstadoMembresia.Activa && m.FechaInicio <= fin && m.FechaVencimiento >= inicio,
+                Cobrado = m.Pagos.Where(p => p.Estado == EstadoPago.Pagado && p.Fecha >= desde && p.Fecha < hasta).Sum(p => (decimal?)p.Importe) ?? 0,
+                Partes = m.Actividades.OrderBy(a => a.ActividadId).Select(a => new { a.ActividadId, a.Actividad.Nombre, a.Importe }).ToList()
+            })
+            .ToListAsync();
+
+        var filas = cuotas.SelectMany(c =>
+        {
+            if (c.Partes.Count == 0)
+                return [(Id: (int?)null, Nombre: SinActividad, c.SocioId, c.Vigente, Importe: c.Cobrado)];
+            var importes = RepartoActividades.Repartir(c.Partes.Select(p => p.Importe).ToList(), c.Cobrado);
+            return c.Partes.Select((p, i) => (Id: (int?)p.ActividadId, p.Nombre, c.SocioId, c.Vigente, Importe: importes[i]));
+        });
+
+        return filas.GroupBy(f => (f.Id, f.Nombre))
+            .Select(g => new ActividadMesDto(g.Key.Id, g.Key.Nombre,
+                g.Where(f => f.Vigente).Select(f => f.SocioId).Distinct().Count(), g.Sum(f => f.Importe)))
+            .OrderBy(a => a.ActividadId is null).ThenByDescending(a => a.Ingresos).ThenBy(a => a.Actividad)
+            .ToList();
     }
 
     // ---------- Uso ----------

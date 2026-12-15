@@ -708,6 +708,13 @@ button.chip.on { background: var(--acento); color: #fff; box-shadow: none; }
 .sugerencia { display: flex; gap: 0.45rem; align-items: flex-start; color: var(--aviso); font-weight: 500; font-size: 0.9rem; }
 .sugerencia svg { flex: none; margin-top: 0.15rem; }
 .pesos-ejercicio { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; margin: 0.35rem 0; font-size: 0.92rem; }
+.parte-actividad { display: flex; gap: 0.6rem; align-items: flex-end; }
+.parte-actividad > .campo { flex: 1; min-width: 0; }
+.parte-actividad > .btn-icono { margin-bottom: 1rem; }
+.total-plan { margin-bottom: 0.9rem; }
+.barra-lista { margin-bottom: 0.9rem; }
+.barra-lista p { margin: 0; }
+.barra-lista .btn { flex: none; }
 .alerta:has(> .alerta-texto) { flex-wrap: wrap; }
 .alerta-texto { flex: 1 1 14rem; }
 .alerta-texto + .btn { flex: none; align-self: center; margin-left: auto; }

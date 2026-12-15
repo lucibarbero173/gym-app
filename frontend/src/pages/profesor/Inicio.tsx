@@ -1,6 +1,7 @@
 import { CalendarClock, ClipboardList, DoorOpen, Dumbbell, TrendingUp, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { profesorApi } from '../../api/entrenamiento'
+import { useVersion } from '../../auth/useAuth'
 import { ActualizarPeso } from '../../components/ActualizarPeso'
 import { GrillaHorarios } from '../../components/Horarios'
 import { Alerta, Cargando, PageHeader, StatTile, Tarjeta, Vacio } from '../../components/ui'
@@ -10,22 +11,35 @@ import { useCarga } from '../../utils/useCarga'
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
 
 export function ProfesorInicio() {
+  const { usaRutinas } = useVersion()
   const { datos: r, error, cargando, recargar } = useCarga(() => profesorApi.resumen(), [])
 
   return (
     <>
       <PageHeader
         titulo={<>Hola, <span className="acento">{r?.nombre ?? 'profe'}</span></>}
-        subtitulo="Lo que pasa hoy con tus alumnos"
+        subtitulo={usaRutinas ? 'Lo que pasa hoy con tus alumnos' : 'Tus horarios de la semana'}
         acciones={
-          <Link to="/profesor/alumnos" className="btn btn-primario">
+          usaRutinas && <Link to="/profesor/alumnos" className="btn btn-primario">
             <ClipboardList size={18} /> Armar una rutina
           </Link>
         }
       />
       <Alerta>{error}</Alerta>
       {cargando && !r && <Cargando />}
-      {r && (
+      {r && !usaRutinas && (
+        <Tarjeta
+          titulo="Mis horarios"
+          acciones={
+            <Link to="/profesor/horarios" className="btn btn-chico">
+              <CalendarClock size={16} /> Editar
+            </Link>
+          }
+        >
+          <GrillaHorarios franjas={r.misHorarios} mostrarProfesor={false} />
+        </Tarjeta>
+      )}
+      {r && usaRutinas && (
         <>
           <div className="grilla-stats">
             <StatTile titulo="Alumnos con rutina" valor={r.alumnos} icono={Users} to="/profesor/alumnos" />

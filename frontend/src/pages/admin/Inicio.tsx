@@ -22,6 +22,7 @@ import { equipamientoApi } from '../../api/equipamiento'
 import { intelligenceApi } from '../../api/negocio'
 import { resumenApi } from '../../api/resumen'
 import type { Intelligence, IntelligenceMes } from '../../api/tipos'
+import { useVersion } from '../../auth/useAuth'
 import { Alerta, Cargando, PageHeader, StatTile, Tarjeta, Vacio } from '../../components/ui'
 import { hoyISO, pesos, textoDia } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
@@ -174,6 +175,7 @@ function Hoy() {
 
 function Negocio({ i, serie }: { i: Intelligence; serie: IntelligenceMes[] | null }) {
   const { finanzas: f, socios: s, uso: u } = i
+  const { usaRutinas } = useVersion()
   const p = f.proyeccion
   const enPerdida = f.resultado < 0
 
@@ -257,7 +259,30 @@ function Negocio({ i, serie }: { i: Intelligence; serie: IntelligenceMes[] | nul
           )}
         </Tarjeta>
 
-        <Tarjeta titulo="Profesores" subtitulo="Alumnos con una rutina activa" acciones={<Link to="/admin/profesores" className="btn btn-chico">Ver todos</Link>}>
+        {i.actividades && (
+          <Tarjeta titulo="Actividades" subtitulo="Socios con cuota e ingresos del mes" acciones={<Link to="/admin/planes?ver=actividades" className="btn btn-chico">Ver todas</Link>}>
+            {i.actividades.length === 0 ? (
+              <Vacio>No hay cuotas en el mes.</Vacio>
+            ) : (
+              <ul className="lista-ranking">
+                {i.actividades.map((a) => (
+                  <li key={a.actividadId ?? 0}>
+                    <span>
+                      {a.actividad}
+                      <div className="texto-suave texto-chico">
+                        {a.actividadId === null ? 'Planes a los que les falta la actividad' : `${a.socios} ${a.socios === 1 ? 'socio' : 'socios'}`}
+                      </div>
+                    </span>
+                    <strong>{pesos(a.ingresos)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="texto-suave texto-chico">El que tiene un plan combinado cuenta en cada actividad, y su pago se reparte.</p>
+          </Tarjeta>
+        )}
+
+        {usaRutinas && <Tarjeta titulo="Profesores" subtitulo="Alumnos con una rutina activa" acciones={<Link to="/admin/profesores" className="btn btn-chico">Ver todos</Link>}>
           {i.profesores.length === 0 ? (
             <Vacio>No hay profesores activos.</Vacio>
           ) : (
@@ -272,7 +297,7 @@ function Negocio({ i, serie }: { i: Intelligence; serie: IntelligenceMes[] | nul
               ))}
             </ol>
           )}
-        </Tarjeta>
+        </Tarjeta>}
 
         {s.detalleBajas.length > 0 && (
           <Tarjeta titulo="Bajas del mes">

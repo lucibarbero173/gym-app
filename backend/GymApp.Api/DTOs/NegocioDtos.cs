@@ -93,7 +93,14 @@ public record IntelligenceDto(
     FinanzasMesDto Finanzas,
     UsoMesDto Uso,
     IReadOnlyList<ProfesorAlumnosDto> Profesores,
-    RiesgoResumenDto Riesgo);
+    RiesgoResumenDto Riesgo,
+    /// <summary>Null en la versión sin actividades.</summary>
+    IReadOnlyList<ActividadMesDto>? Actividades);
+
+/// <param name="Actividad">"Sin actividad" junta las cuotas de planes que todavía no tienen una.</param>
+/// <param name="Socios">Con una cuota vigente algún día del mes. El que tiene un combinado cuenta en cada actividad.</param>
+/// <param name="Ingresos">Lo cobrado en el mes, repartido según la parte de cada actividad en la cuota.</param>
+public record ActividadMesDto(int? ActividadId, string Actividad, int Socios, decimal Ingresos);
 
 /// <param name="PorcentajeRenovacion">Renovadas / (renovadas + no renovadas) de las cuotas que vencieron en el mes. Null si no venció ninguna con plazo cumplido.</param>
 /// <param name="RenovacionEnPlazo">Vencieron en el mes y todavía están dentro de los días para renovar.</param>

@@ -16,6 +16,10 @@ export interface Usuario {
   rol: Rol
   socioId: number | null
   emailConfirmado: boolean
+  /** El gimnasio usa la versión con actividades. */
+  conActividades: boolean
+  /** Si corresponde mostrarle las rutinas (al socio, según su plan). */
+  usaRutinas: boolean
 }
 
 export interface LoginResponse {
@@ -77,6 +81,20 @@ export interface GuardarSocio {
   password?: string
 }
 
+export interface Actividad {
+  id: number
+  nombre: string
+  usaRutinas: boolean
+  activa: boolean
+}
+
+/** Una actividad de un plan o de una cuota, con la parte del precio que le toca. */
+export interface ParteActividad {
+  actividadId: number
+  nombre: string
+  importe: number
+}
+
 export interface Plan {
   id: number
   nombre: string
@@ -84,6 +102,7 @@ export interface Plan {
   duracionDias: number
   cantidadAccesos: number | null
   activo: boolean
+  actividades: ParteActividad[]
 }
 
 export interface GuardarPlan {
@@ -91,9 +110,11 @@ export interface GuardarPlan {
   precio: number
   duracionDias: number
   cantidadAccesos: number | null
+  actividades: { actividadId: number; importe: number }[]
 }
 
 export interface Membresia {
+  actividades: ParteActividad[]
   id: number
   socioId: number
   socioNombre: string
@@ -730,6 +751,8 @@ export interface Intelligence {
     horariosPico: { dia: DiaSemana; hora: number; visitas: number }[]
   }
   profesores: { profesorId: number; nombre: string; alumnos: number }[]
+  /** Null en la versión sin actividades. */
+  actividades: { actividadId: number | null; actividad: string; socios: number; ingresos: number }[] | null
   riesgo: { alto: number; medio: number; principales: RiesgoSocio[] }
 }
 

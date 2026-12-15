@@ -11,4 +11,7 @@ public class Plan
     public int? CantidadAccesos { get; set; }
 
     public bool Activo { get; set; } = true;
+
+    /// <summary>Una (plan individual) o varias (combinado). Vacío en la versión sin actividades.</summary>
+    public List<PlanActividad> Actividades { get; set; } = [];
 }

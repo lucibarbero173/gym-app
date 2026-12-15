@@ -24,6 +24,33 @@ namespace GymApp.Api.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("GymApp.Api.Models.Actividad", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<bool>("UsaRutinas")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Actividades", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1142,6 +1169,25 @@ namespace GymApp.Api.Migrations
                     b.ToTable("Membresias", (string)null);
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.MembresiaActividad", b =>
+                {
+                    b.Property<int>("MembresiaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ActividadId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("MembresiaId", "ActividadId");
+
+                    b.HasIndex("ActividadId");
+
+                    b.ToTable("MembresiaActividades", (string)null);
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.MovimientoPuntos", b =>
                 {
                     b.Property<long>("Id")
@@ -1367,6 +1413,25 @@ namespace GymApp.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Planes", (string)null);
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.PlanActividad", b =>
+                {
+                    b.Property<int>("PlanId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ActividadId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("PlanId", "ActividadId");
+
+                    b.HasIndex("ActividadId");
+
+                    b.ToTable("PlanActividades", (string)null);
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Premio", b =>
@@ -2188,6 +2253,23 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("GymApp.Api.Models.MembresiaActividad", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Actividad", "Actividad")
+                        .WithMany()
+                        .HasForeignKey("ActividadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GymApp.Api.Models.Membresia", null)
+                        .WithMany("Actividades")
+                        .HasForeignKey("MembresiaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Actividad");
+                });
+
             modelBuilder.Entity("GymApp.Api.Models.MovimientoPuntos", b =>
                 {
                     b.HasOne("GymApp.Api.Models.Socio", "Socio")
@@ -2242,6 +2324,23 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Membresia");
 
                     b.Navigation("RegistradoPor");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.PlanActividad", b =>
+                {
+                    b.HasOne("GymApp.Api.Models.Actividad", "Actividad")
+                        .WithMany()
+                        .HasForeignKey("ActividadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GymApp.Api.Models.Plan", null)
+                        .WithMany("Actividades")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Actividad");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Profesor", b =>
@@ -2452,7 +2551,14 @@ namespace GymApp.Api.Migrations
 
             modelBuilder.Entity("GymApp.Api.Models.Membresia", b =>
                 {
+                    b.Navigation("Actividades");
+
                     b.Navigation("Pagos");
+                });
+
+            modelBuilder.Entity("GymApp.Api.Models.Plan", b =>
+                {
+                    b.Navigation("Actividades");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.Profesor", b =>

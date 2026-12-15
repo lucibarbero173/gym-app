@@ -1,4 +1,5 @@
 import { CalendarClock, HeartPulse, History, Receipt, CalendarRange, DoorOpen, Dumbbell, GraduationCap, LayoutDashboard, ScanLine, Tags, Trophy, Users, Wallet, Wrench } from 'lucide-react'
+import { useVersion } from '../auth/useAuth'
 import { Shell, type ItemNav } from '../components/Shell'
 
 const items: ItemNav[] = [
@@ -20,5 +21,6 @@ const items: ItemNav[] = [
 ]
 
 export function AdminLayout() {
-  return <Shell items={items} rutaPerfil="/admin/cuenta" />
+  const { usaRutinas } = useVersion()
+  return <Shell items={usaRutinas ? items : items.filter((i) => i.to !== '/admin/ejercicios')} rutaPerfil="/admin/cuenta" />
 }
