@@ -183,6 +183,10 @@ const nombresEntidad: Record<string, string> = {
   Dispositivo: 'Lector',
   Profesor: 'Profesor',
   Rutina: 'Rutina',
+  Gasto: 'Gasto',
+  Equipo: 'Equipo',
+  FallaEquipo: 'Falla de equipo',
+  TareaMantenimiento: 'Mantenimiento',
 }
 
 const nombresAccion: Record<string, string> = {
@@ -206,6 +210,7 @@ const nombresAccion: Record<string, string> = {
   Descarte: 'Descarte',
   Reasignacion: 'Reasignación',
   RegenerarToken: 'Nuevo código',
+  Resolucion: 'Resolución',
 }
 
 export const textoEntidad = (e: string) => nombresEntidad[e] ?? e

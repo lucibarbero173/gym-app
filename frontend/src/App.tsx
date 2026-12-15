@@ -47,6 +47,9 @@ const Historial = perezoso(() => import('./pages/admin/Historial'), 'Historial')
 const Gastos = perezoso(() => import('./pages/admin/Gastos'), 'Gastos')
 const Riesgo = perezoso(() => import('./pages/admin/Riesgo'), 'Riesgo')
 const Gamificacion = perezoso(() => import('./pages/admin/Gamificacion'), 'Gamificacion')
+const Equipamiento = perezoso(() => import('./pages/admin/Equipamiento'), 'Equipamiento')
+const EquipoFicha = perezoso(() => import('./pages/admin/EquipoFicha'), 'EquipoFicha')
+const Equipos = perezoso(() => import('./pages/profesor/Equipos'), 'Equipos')
 const Logros = perezoso(() => import('./pages/socio/Logros'), 'Logros')
 
 function Raiz() {
@@ -87,6 +90,8 @@ export default function App() {
               <Route path="gastos" element={<Gastos />} />
               <Route path="riesgo" element={<Riesgo />} />
               <Route path="gamificacion" element={<Gamificacion />} />
+              <Route path="equipamiento" element={<Equipamiento />} />
+              <Route path="equipamiento/:id" element={<EquipoFicha />} />
               <Route path="notificaciones" element={<Notificaciones />} />
               <Route path="cuenta" element={<MiCuenta />} />
             </Route>
@@ -98,6 +103,7 @@ export default function App() {
               <Route path="alumnos" element={<Alumnos />} />
               <Route path="alumnos/:id" element={<AlumnoFicha />} />
               <Route path="rutinas/nueva" element={<RutinaEditor />} />
+              <Route path="equipos" element={<Equipos />} />
               <Route path="rutinas/:id" element={<RutinaEditor />} />
               <Route path="ejercicios" element={<Ejercicios />} />
               <Route path="horarios" element={<Horarios />} />

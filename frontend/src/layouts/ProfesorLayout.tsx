@@ -1,4 +1,4 @@
-import { CalendarClock, Dumbbell, LayoutDashboard, Users } from 'lucide-react'
+import { CalendarClock, Dumbbell, LayoutDashboard, Users, Wrench } from 'lucide-react'
 import { Shell, type ItemNav } from '../components/Shell'
 
 const items: ItemNav[] = [
@@ -6,6 +6,7 @@ const items: ItemNav[] = [
   { to: '/profesor/alumnos', texto: 'Alumnos', icono: Users },
   { to: '/profesor/ejercicios', texto: 'Ejercicios', icono: Dumbbell },
   { to: '/profesor/horarios', texto: 'Horarios', icono: CalendarClock },
+  { to: '/profesor/equipos', texto: 'Equipos', icono: Wrench },
 ]
 
 export function ProfesorLayout() {

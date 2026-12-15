@@ -603,6 +603,7 @@ export type TipoNotificacion =
   | 'CanjePedido'
   | 'CanjeEntregado'
   | 'CanjeCancelado'
+  | 'FallaReportada'
 
 export interface Notificacion {
   id: number
@@ -940,4 +941,129 @@ export interface CumplidoDesafio {
   socioId: number
   socio: string
   fecha: FechaISO
+}
+
+// ---------- Fase 8: equipamiento ----------
+
+export type CategoriaEquipo = 'Cardio' | 'Fuerza' | 'PesoLibre' | 'Accesorios' | 'Otros'
+export type EstadoEquipo = 'Operativa' | 'ConFalla' | 'FueraDeServicio' | 'DadaDeBaja'
+export type GravedadFalla = 'Leve' | 'Grave'
+export type EstadoFalla = 'Reportada' | 'EnReparacion' | 'Resuelta'
+
+export interface GuardarEquipo {
+  nombre: string
+  categoria: CategoriaEquipo
+  marca: string | null
+  modelo: string | null
+  numeroSerie: string | null
+  cantidad: number
+  fechaCompra: FechaISO | null
+  precioCompra: number | null
+  garantiaHasta: FechaISO | null
+  notas: string | null
+}
+
+export interface Equipo extends GuardarEquipo {
+  id: number
+  tieneFoto: boolean
+  compraEnGastos: boolean
+  estado: EstadoEquipo
+  fallasAbiertas: number
+  fechaBaja: FechaISO | null
+  motivoBaja: string | null
+  ultimoMantenimiento: FechaISO | null
+  proximoMantenimiento: FechaISO | null
+}
+
+export interface Falla {
+  id: number
+  equipoId: number
+  equipo: string
+  descripcion: string
+  gravedad: GravedadFalla
+  estado: EstadoFalla
+  tieneFoto: boolean
+  fechaReporte: string
+  reportadoPor: string | null
+  fechaReparacion: FechaISO | null
+  tecnico: string | null
+  fechaResolucion: FechaISO | null
+  trabajo: string | null
+  costo: number | null
+  enGastos: boolean
+}
+
+export interface GuardarTarea {
+  nombre: string
+  cadaDias: number
+  proxima: FechaISO
+  activa: boolean
+}
+
+export interface TareaMantenimiento extends GuardarTarea {
+  id: number
+  equipoId: number
+  equipo: string
+  ultima: FechaISO | null
+  /** Negativo si está vencida. */
+  diasRestantes: number
+}
+
+export interface MantenimientoHecho {
+  id: number
+  tareaId: number
+  tarea: string
+  fecha: FechaISO
+  tecnico: string | null
+  notas: string | null
+  costo: number | null
+  enGastos: boolean
+  registradoPor: string | null
+}
+
+export interface EquipoDetalle {
+  equipo: Equipo
+  gastoTotal: number
+  diasParado: number
+  fallas: Falla[]
+  tareas: TareaMantenimiento[]
+  mantenimientos: MantenimientoHecho[]
+}
+
+interface CostoConGasto {
+  costo: number | null
+  cargarEnGastos: boolean
+  medioPago: MedioPago | null
+}
+
+export interface ResolverFalla extends CostoConGasto {
+  fecha: FechaISO
+  trabajo: string
+  tecnico: string | null
+}
+
+export interface RegistrarMantenimiento extends CostoConGasto {
+  fecha: FechaISO
+  tecnico: string | null
+  notas: string | null
+}
+
+export interface ResumenEquipamiento {
+  fueraDeServicio: number
+  conFalla: number
+  mantenimientosVencidos: number
+  mantenimientosProximos: number
+}
+
+/** Lo que ve un profesor: sin precios ni costos. */
+export interface EquipoSala {
+  id: number
+  nombre: string
+  categoria: CategoriaEquipo
+  marca: string | null
+  modelo: string | null
+  cantidad: number
+  estado: EstadoEquipo
+  tieneFoto: boolean
+  fallas: { id: number; descripcion: string; gravedad: GravedadFalla; estado: EstadoFalla; fechaReporte: string }[]
 }

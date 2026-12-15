@@ -17,7 +17,8 @@ public enum TipoNotificacion
     DesafioCumplido,
     CanjePedido,
     CanjeEntregado,
-    CanjeCancelado
+    CanjeCancelado,
+    FallaReportada
 }
 
 /// <summary>Aviso interno para un usuario (socio, profesor o administrador). Se ve en la campanita.</summary>

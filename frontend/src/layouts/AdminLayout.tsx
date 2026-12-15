@@ -1,4 +1,4 @@
-import { CalendarClock, HeartPulse, History, Receipt, CalendarRange, DoorOpen, Dumbbell, GraduationCap, LayoutDashboard, ScanLine, Tags, Trophy, Users, Wallet } from 'lucide-react'
+import { CalendarClock, HeartPulse, History, Receipt, CalendarRange, DoorOpen, Dumbbell, GraduationCap, LayoutDashboard, ScanLine, Tags, Trophy, Users, Wallet, Wrench } from 'lucide-react'
 import { Shell, type ItemNav } from '../components/Shell'
 
 const items: ItemNav[] = [
@@ -13,6 +13,7 @@ const items: ItemNav[] = [
   { to: '/admin/profesores', texto: 'Profesores', icono: GraduationCap },
   { to: '/admin/horarios', texto: 'Horarios', icono: CalendarRange },
   { to: '/admin/ejercicios', texto: 'Ejercicios', icono: Dumbbell },
+  { to: '/admin/equipamiento', texto: 'Equipamiento', icono: Wrench },
   { to: '/admin/planes', texto: 'Planes', icono: Tags },
   { to: '/admin/dispositivos', texto: 'Dispositivos', icono: ScanLine },
   { to: '/admin/historial', texto: 'Historial', icono: History },

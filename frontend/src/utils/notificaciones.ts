@@ -1,4 +1,4 @@
-import { Bell, Cake, CalendarClock, FileCheck2, FileWarning, FileX2, Gift, ListChecks, Medal, PackageCheck, PackageX, Trophy, TrendingUp, UserX, Wallet, type LucideIcon } from 'lucide-react'
+import { Bell, Cake, CalendarClock, FileCheck2, FileWarning, FileX2, Gift, ListChecks, Medal, PackageCheck, PackageX, Trophy, TrendingUp, UserX, Wallet, Wrench, type LucideIcon } from 'lucide-react'
 import type { TipoNotificacion } from '../api/tipos'
 
 const EVENTO = 'notificaciones-cambiaron'
@@ -29,6 +29,7 @@ const iconos: Record<TipoNotificacion, LucideIcon> = {
   CanjePedido: Gift,
   CanjeEntregado: PackageCheck,
   CanjeCancelado: PackageX,
+  FallaReportada: Wrench,
 }
 
 export const iconoNotificacion = (tipo: TipoNotificacion): LucideIcon => iconos[tipo] ?? Bell

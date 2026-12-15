@@ -1011,3 +1011,27 @@ button.switch { border: 0; padding: 0; cursor: pointer; flex: none; }
 .acciones-fila { white-space: nowrap; }
 .acciones-fila .btn + .btn { margin-left: 0.4rem; }
 .notificacion-icono.tipo-MedallaGanada, .notificacion-icono.tipo-DesafioCumplido { color: var(--aviso); }
+
+/* ---------- Fase 8: equipamiento ---------- */
+.grilla-form-densa { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.opciones-gravedad { border: none; margin: 0 0 1rem; padding: 0; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.opciones-gravedad label { flex: 1 1 180px; display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.6rem 0.85rem; border: 1px solid var(--borde-fuerte); border-radius: 12px; cursor: pointer; font-size: 0.9rem; }
+.opciones-gravedad label.elegida { border-color: var(--acento); background: var(--surface-2); font-weight: 600; }
+.opciones-gravedad input { width: 18px; height: 18px; min-height: auto; accent-color: var(--acento); }
+.lista-fallas { list-style: none; margin: 0; padding: 0; }
+.lista-fallas > li { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.lista-fallas > li:not(.tarjeta) { padding: 0.85rem 0; border-bottom: 1px solid var(--borde); }
+.lista-fallas > li:not(.tarjeta):last-child { border-bottom: none; }
+.falla-texto { flex: 1 1 260px; min-width: 0; }
+.falla-texto p { margin: 0.3rem 0 0; overflow-wrap: anywhere; }
+.falla-texto .fila-badges { margin: 0.35rem 0; }
+.falla-equipo { font-weight: 600; color: var(--texto); }
+.foto-equipo { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; margin-bottom: 0.9rem; }
+.foto-equipo.imagen-cargando, .foto-equipo.imagen-error { height: 160px; }
+.notas-equipo { margin: 0.9rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.grilla-equipos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.grilla-equipos .tarjeta { display: flex; flex-direction: column; gap: 0.6rem; margin: 0; }
+.grilla-equipos .fila-badges { margin: 0; }
+.grilla-equipos .btn { margin-top: auto; align-self: flex-start; }
+.falla-sala { margin: 0; padding: 0.55rem 0.7rem; border-radius: 10px; background: var(--surface-2); font-size: 0.88rem; overflow-wrap: anywhere; }
+.falla-sala span { display: block; margin-top: 0.2rem; }

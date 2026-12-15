@@ -39,6 +39,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<DesafioCumplido> DesafiosCumplidos => Set<DesafioCumplido>();
     public DbSet<Premio> Premios => Set<Premio>();
     public DbSet<Canje> Canjes => Set<Canje>();
+    public DbSet<Equipo> Equipos => Set<Equipo>();
+    public DbSet<FallaEquipo> FallasEquipo => Set<FallaEquipo>();
+    public DbSet<TareaMantenimiento> TareasMantenimiento => Set<TareaMantenimiento>();
+    public DbSet<MantenimientoRealizado> MantenimientosRealizados => Set<MantenimientoRealizado>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

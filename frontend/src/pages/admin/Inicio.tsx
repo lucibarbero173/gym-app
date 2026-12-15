@@ -14,9 +14,11 @@ import {
   UserPlus,
   Users,
   Wallet,
+  Wrench,
 } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
+import { equipamientoApi } from '../../api/equipamiento'
 import { intelligenceApi } from '../../api/negocio'
 import { resumenApi } from '../../api/resumen'
 import type { Intelligence, IntelligenceMes } from '../../api/tipos'
@@ -133,6 +135,7 @@ export function AdminInicio() {
 /** Lo operativo del día: quién está adentro, cuotas y pagos para atender. */
 function Hoy() {
   const { datos: r, error } = useCarga(() => resumenApi.obtener(), [])
+  const { datos: eq } = useCarga(() => equipamientoApi.resumen(), [])
   return (
     <>
       <h2 className="titulo-seccion">Hoy</h2>
@@ -145,6 +148,26 @@ function Hoy() {
           <StatTile titulo="Socios con deuda" valor={r.sociosConDeuda} icono={CircleDollarSign} to="/admin/cuotas?f=ConDeuda" tono={r.sociosConDeuda ? 'aviso' : undefined} detalle="Saldo pendiente" />
           <StatTile titulo="Pagos a confirmar" valor={r.pagosPendientes} icono={Hourglass} to="/admin/pagos?estado=Pendiente" tono={r.pagosPendientes ? 'aviso' : undefined} detalle="Transferencias sin acreditar" />
           <StatTile titulo="Suspendidos" valor={r.sociosSuspendidos} icono={PauseCircle} to="/admin/socios?estado=Suspendido" />
+          {eq && (
+            <>
+              <StatTile
+                titulo="Fuera de servicio"
+                valor={eq.fueraDeServicio}
+                icono={Wrench}
+                to="/admin/equipamiento?tab=fallas"
+                tono={eq.fueraDeServicio ? 'error' : undefined}
+                detalle={eq.conFalla ? `${eq.conFalla} más con fallas` : 'Máquinas que no se pueden usar'}
+              />
+              <StatTile
+                titulo="Mantenimientos vencidos"
+                valor={eq.mantenimientosVencidos}
+                icono={CalendarClock}
+                to="/admin/equipamiento?tab=mantenimiento"
+                tono={eq.mantenimientosVencidos ? 'error' : undefined}
+                detalle={`${eq.mantenimientosProximos} en los próximos 7 días`}
+              />
+            </>
+          )}
         </div>
       )}
     </>

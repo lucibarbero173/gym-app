@@ -100,6 +100,9 @@ public class AlertasOptions
     /// <summary>Días antes del vencimiento del apto físico en que se avisa.</summary>
     public int DiasAvisoApto { get; set; } = 15;
 
+    /// <summary>Días antes de un mantenimiento preventivo en que se avisa a la administración.</summary>
+    public int DiasAvisoMantenimiento { get; set; } = 7;
+
     /// <summary>Las notificaciones leídas se borran después de estos días; las no leídas, al doble.</summary>
     public int DiasRetencion { get; set; } = 90;
 }

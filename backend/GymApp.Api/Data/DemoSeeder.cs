@@ -558,6 +558,9 @@ public static class DemoSeeder
         }
         await db.SaveChangesAsync();
 
+        // ---------- Equipamiento ----------
+        await DemoEquipamiento.SembrarAsync(db, reloj, adminId);
+
         // ---------- Gamificación ----------
         db.Premios.AddRange(
             new Premio { Nombre = "Toalla del gimnasio", Descripcion = "Toalla de microfibra con el logo.", CostoPuntos = 250, Stock = 15 },

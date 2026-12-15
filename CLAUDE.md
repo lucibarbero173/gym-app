@@ -44,7 +44,7 @@ Convenciones:
 | Rol | Puede |
 |---|---|
 | Administrador | Gestionar socios, profesores, planes, membresías, cuotas, pagos, gastos, equipamiento y reportes. Ve el dashboard de negocio (Gym Intelligence). |
-| Profesor | Consultar sus alumnos, crear y editar rutinas, ver horarios y asistencias |
+| Profesor | Consultar sus alumnos, crear y editar rutinas, ver horarios y asistencias, ver el estado de los equipos y reportar fallas |
 | Socio | Ver y editar sus datos personales, su cuota y vencimientos, sus asistencias, sus rutinas, su evolución y sus logros. Solo ve **sus propios datos**. |
 
 ## Módulos
@@ -98,7 +98,7 @@ Decisiones de implementación (Fase 3):
 - **Horarios** = turnos de los profesores (día, desde, hasta, actividad), no clases grupales. Sin superposiciones para el mismo profe.
 - **Alumnos de un profe** = socios a los que les armó una rutina. Cualquier profe puede buscar entre los socios activos para armarle una nueva. El profe no ve DNI, pagos ni apto físico.
 - **Permisos de rutinas:** un profe ve todas las rutinas pero solo edita las suyas; puede duplicar una ajena (la copia es suya). El admin edita todas y las reasigna.
-- **Estados de rutina:** Borrador → Activa → Finalizada. Un socio tiene a lo sumo una Activa (índice único filtrado); activar una nueva finaliza la anterior. El socio solo ve la activa. El Borrador es el punto de entrada de la IA (Fase 8).
+- **Estados de rutina:** Borrador → Activa → Finalizada. Un socio tiene a lo sumo una Activa (índice único filtrado); activar una nueva finaliza la anterior. El socio solo ve la activa. El Borrador queda como punto de entrada para rutinas armadas con IA, más adelante.
 - La rutina se organiza en días (A, B, C…) con días de la semana sugeridos (máscara de bits, Lunes = bit 0).
 - **Sesiones:** el socio registra cada serie (reps o segundos y peso). Registrar de nuevo el mismo día de rutina en la misma fecha reemplaza la sesión anterior.
 - **Subir carga** (`ProgresionCarga`): en las últimas `Gimnasio:SesionesParaSubirCarga` (2) sesiones de ese ejercicio de la rutina, todas las series hechas con el tope de reps (o segundos) y el mismo peso > 0.
@@ -159,7 +159,7 @@ Decisiones de implementación (Fase 5):
 - **Al profesor:** alumno con su rutina activa que no viene hace 15 días, alumno para subir la carga (una vez por ejercicio y peso) y cumpleaños de sus alumnos (cualquier rutina suya). El umbral de "no vienen" de su inicio es el mismo `Alertas:DiasSinVenir`.
 - **Al administrador:** un **resumen por tipo y por día** (cuotas por vencer, deuda, sin venir, aptos por vencer, cumpleaños), con link a la lista filtrada (o a la ficha si es uno solo). Si se vuelve a correr en el día, el resumen se reescribe con los datos nuevos y vuelve a quedar sin leer.
 - **Por evento:** cuando el socio sube un apto, aviso a los admins; al aprobarlo o rechazarlo, aviso al socio (con el motivo) y el aviso de los admins se da por leído.
-- El mantenimiento preventivo de máquinas se suma con Equipamiento (Fase 9). Email y WhatsApp, más adelante.
+- El mantenimiento preventivo de máquinas se sumó con Equipamiento (Fase 8). Email y WhatsApp, más adelante.
 
 ### Predicción de abandono
 Un puntaje de riesgo calculado con reglas (no hace falta machine learning). Por ejemplo:
@@ -176,6 +176,14 @@ Decisiones de implementación (Fase 6):
 
 ### Equipamiento
 Inventario de máquinas y elementos, registro de mantenimiento, reporte de máquinas rotas, fecha del último mantenimiento, alertas de mantenimiento preventivo e historial de reparaciones.
+
+Decisiones de implementación (Fase 8):
+- **Equipo:** una máquina, o un lote de elementos iguales con `Cantidad` mayor a 1. Sin ubicación. Número de serie único si se carga. No se borra: se da de baja con motivo y se puede reactivar.
+- **El estado no se guarda, se calcula:** de baja → Dada de baja; con una falla grave abierta → Fuera de servicio (en un lote, Con falla: el resto se sigue usando); con otra falla abierta → Con falla; si no, Operativa.
+- **Fallas** (`FallaEquipo`): Reportada → En reparación (opcional) → Resuelta. Las reportan el admin y los profesores, con foto opcional; el resto es solo del admin. Al reportarse avisa a los admins (menos a quien la cargó) y el aviso se da por leído al pasar a reparación o resolverla. Días parado = días con una falla grave abierta, sin contar dos veces los superpuestos.
+- **Mantenimiento preventivo:** `TareaMantenimiento` por equipo, cada N días. Solo el admin la marca como hecha; la próxima fecha es la del trabajo + N (cargar uno viejo no la mueve). El proceso diario avisa a los admins en un resumen de las vencidas y las que vencen en `Alertas:DiasAvisoMantenimiento` (7) días.
+- **Gastos:** el costo de una reparación o un mantenimiento se carga solo en Gastos (categoría Mantenimiento), salvo que se destilde. La compra de un equipo, solo si se pide al darlo de alta (apagado por defecto, categoría Equipamiento). Queda enlazado al gasto: si el gasto se corrige o se anula, la ficha muestra lo mismo.
+- El profesor usa `/api/equipamiento/sala` (`/profesor/equipos`), que no trae precios ni costos.
 
 ### Gastos
 Registro de gastos del gimnasio (categoría, importe, fecha), para calcular la rentabilidad.

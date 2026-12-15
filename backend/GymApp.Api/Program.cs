@@ -138,6 +138,7 @@ builder.Services.AddScoped<IDashboardSocioService, DashboardSocioService>();
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
 builder.Services.AddScoped<IAlertasService, AlertasService>();
 builder.Services.AddScoped<IGastoService, GastoService>();
+builder.Services.AddScoped<IEquipamientoService, EquipamientoService>();
 builder.Services.AddScoped<IRiesgoService, RiesgoService>();
 builder.Services.AddScoped<IIntelligenceService, IntelligenceService>();
 builder.Services.AddScoped<IGamificacionService, GamificacionService>();

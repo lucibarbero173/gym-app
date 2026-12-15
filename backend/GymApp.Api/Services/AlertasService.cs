@@ -75,7 +75,7 @@ public class AlertasService(
             await CumpleaniosAsync(nuevas, admins, ct);
             await SubirCargaAsync(nuevas);
             await RiesgoAsync(nuevas, admins);
-            // El mantenimiento preventivo de máquinas se suma con el módulo de Equipamiento (Fase 9).
+            await MantenimientosAsync(nuevas, admins, ct);
 
             ejecucion.Generadas = await notificaciones.AgregarAsync(nuevas);
             ejecucion.Fin = reloj.AhoraUtc;
@@ -287,6 +287,31 @@ public class AlertasService(
         Resumen(nuevas, admins, "Riesgo",
             nuevosEnRiesgo.Count == 1 ? "1 socio pasó a riesgo alto de abandono" : $"{nuevosEnRiesgo.Count} socios pasaron a riesgo alto de abandono",
             detalle + ".", link);
+    }
+
+    // ---------- Mantenimiento preventivo (solo administración) ----------
+
+    private async Task MantenimientosAsync(List<NuevaNotificacion> nuevas, IReadOnlyList<Guid> admins, CancellationToken ct)
+    {
+        var hoy = reloj.Hoy;
+        var hasta = hoy.AddDays(_op.DiasAvisoMantenimiento);
+        var tareas = await db.TareasMantenimiento.AsNoTracking()
+            .Where(t => t.Activa && t.Equipo.FechaBaja == null && t.ProximaFecha <= hasta)
+            .OrderBy(t => t.ProximaFecha).ThenBy(t => t.Equipo.Nombre)
+            .Select(t => new { t.Nombre, t.ProximaFecha, t.EquipoId, Equipo = t.Equipo.Nombre })
+            .ToListAsync(ct);
+        if (tareas.Count == 0) return;
+
+        var vencidas = tareas.Count(t => t.ProximaFecha < hoy);
+        var proximas = tareas.Count - vencidas;
+        var titulo = vencidas == 0
+            ? Cantidad(proximas, "mantenimiento por vencer", "mantenimientos por vencer")
+            : Cantidad(vencidas, "mantenimiento vencido", "mantenimientos vencidos") + (proximas > 0 ? $" y {proximas} por vencer" : "");
+        var detalle = string.Join("; ", tareas.Take(5).Select(t => $"{t.Equipo}: {t.Nombre} ({F(t.ProximaFecha)})"));
+        if (tareas.Count > 5) detalle += $" y {tareas.Count - 5} más";
+        var unSoloEquipo = tareas.Select(t => t.EquipoId).Distinct().Count() == 1;
+        Resumen(nuevas, admins, "Mantenimiento", titulo, detalle + ".",
+            unSoloEquipo ? $"/admin/equipamiento/{tareas[0].EquipoId}" : "/admin/equipamiento?tab=mantenimiento");
     }
 
     // ---------- Subir la carga (profesores) ----------

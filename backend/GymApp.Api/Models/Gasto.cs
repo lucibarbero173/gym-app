@@ -6,6 +6,10 @@ public class CategoriaGasto
     public int Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
     public bool Activa { get; set; } = true;
+
+    /// <summary>Categorías sembradas que usa Equipamiento (el admin puede renombrarlas: el id no cambia).</summary>
+    public const int IdMantenimiento = 4;
+    public const int IdEquipamiento = 5;
 }
 
 public enum EstadoGasto
