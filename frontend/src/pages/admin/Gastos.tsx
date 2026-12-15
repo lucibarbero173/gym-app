@@ -260,7 +260,7 @@ function Categorias() {
   return (
     <Tarjeta titulo="Categorías de gasto" subtitulo="Las desactivadas no se ofrecen para gastos nuevos; los gastos viejos las conservan.">
       <Alerta>{error ?? envio.error}</Alerta>
-      <form className="fila-apto" onSubmit={crear}>
+      <form className="fila-form" onSubmit={crear}>
         <input placeholder="Nueva categoría" maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} aria-label="Nombre de la nueva categoría" />
         <button className="btn btn-primario" disabled={!nombre.trim() || envio.enviando}>
           <Plus size={16} /> Agregar
@@ -273,7 +273,7 @@ function Categorias() {
             <li key={c.id} className={c.activa ? '' : 'fila-inactiva'}>
               {editando?.id === c.id ? (
                 <form
-                  className="fila-apto"
+                  className="fila-form"
                   onSubmit={(e) => {
                     e.preventDefault()
                     guardar(c, { nombre: editando.nombre })

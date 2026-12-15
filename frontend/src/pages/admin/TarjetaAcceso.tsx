@@ -8,9 +8,9 @@ import { duracion, fechaHora } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 import { IngresoManualModal } from './IngresoManualModal'
 
-/** Ficha del socio: si hoy puede entrar y sus últimas visitas. El apto físico tiene su propia tarjeta. */
+/** Ficha del socio: si hoy puede entrar y sus últimas visitas. */
 export function TarjetaAcceso({ socio }: { socio: SocioDetalle }) {
-  const evaluacion = useCarga(() => sociosApi.acceso(socio.id), [socio.id, socio.estado, socio.aptoFisicoVencimiento])
+  const evaluacion = useCarga(() => sociosApi.acceso(socio.id), [socio.id, socio.estado])
   const visitas = useCarga(() => sociosApi.asistencias(socio.id), [socio.id])
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
   const [manual, setManual] = useState(false)

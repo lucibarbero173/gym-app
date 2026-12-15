@@ -18,7 +18,7 @@ Hace falta Node, el SDK de .NET, PostgreSQL prendido y `ConnectionStrings:Defaul
 
 Las contraseñas se inventan en cada corrida y no se manda ningún email.
 
-Algunas situaciones dependen del paso del tiempo (un apto vencido, dos sesiones en días distintos). Para esas se cambia la fecha directo en la base de pruebas con `psql`; si no está instalado, esos controles figuran como OMITIDA.
+Algunas situaciones dependen del paso del tiempo (una salida que nadie marcó, dos sesiones en días distintos). Para esas se cambia la fecha directo en la base de pruebas con `psql`; si no está instalado, esos controles figuran como OMITIDA.
 
 ## Sumar una prueba
 

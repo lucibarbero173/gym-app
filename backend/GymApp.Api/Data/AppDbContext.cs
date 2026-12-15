@@ -26,7 +26,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<RegistroSerie> RegistrosSeries => Set<RegistroSerie>();
     public DbSet<MedicionCorporal> MedicionesCorporales => Set<MedicionCorporal>();
     public DbSet<FotoProgreso> FotosProgreso => Set<FotoProgreso>();
-    public DbSet<CertificadoAptitud> CertificadosAptitud => Set<CertificadoAptitud>();
     public DbSet<ObjetivoSocio> ObjetivosSocios => Set<ObjetivoSocio>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
     public DbSet<EjecucionAlertas> EjecucionesAlertas => Set<EjecucionAlertas>();

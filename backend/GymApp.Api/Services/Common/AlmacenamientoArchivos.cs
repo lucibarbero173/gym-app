@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 namespace GymApp.Api.Services.Common;
 
 /// <summary>
-/// Archivos privados (fotos de progreso, certificados médicos) en una carpeta fuera de wwwroot.
+/// Archivos privados (fotos de progreso, comprobantes, fotos de equipos) en una carpeta fuera de wwwroot.
 /// Nunca se sirven como archivos estáticos: solo por endpoints que validan permisos.
 /// Las claves las arma el servidor (carpeta/socio/guid.ext); nunca vienen del cliente.
 /// </summary>

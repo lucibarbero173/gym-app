@@ -26,7 +26,6 @@ import { Alerta, Cargando, PageHeader, StatTile, Tarjeta, Vacio } from '../../co
 import { hoyISO, pesos, textoDia } from '../../utils/formato'
 import { useCarga } from '../../utils/useCarga'
 import { AdentroAhoraTile } from './AdentroAhoraTile'
-import { AptosPendientes } from './AptosPendientes'
 import { BadgeRiesgo } from './Riesgo'
 
 // Recharts es pesado: se carga solo al abrir el dashboard (los socios desde el celular no lo descargan).
@@ -81,7 +80,6 @@ export function AdminInicio() {
       />
 
       {esActual && <Hoy />}
-      {esActual && <AptosPendientes />}
 
       <h2 className="titulo-seccion">
         {esActual ? 'Este mes' : nombreMesLargo(mes)}

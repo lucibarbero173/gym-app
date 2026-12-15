@@ -1,4 +1,4 @@
-import type { EstadoPago, EstadoSocio, MedioPago, SituacionCuota, DiaSemana, EstadoRutina, GrupoMuscular, ObjetivoRutina, CampoMedida, SituacionApto, EstadoCertificado, PoseFoto } from '../api/tipos'
+import type { EstadoPago, EstadoSocio, MedioPago, SituacionCuota, DiaSemana, EstadoRutina, GrupoMuscular, ObjetivoRutina, CampoMedida, PoseFoto } from '../api/tipos'
 
 const moneda = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2 })
 
@@ -136,7 +136,7 @@ export function youtubeEmbed(url: string | null): string | null {
   }
 }
 
-// ---------- Fase 4: evolución y aptitud física ----------
+// ---------- Fase 4: evolución ----------
 
 export const camposMedida: CampoMedida[] = ['peso', 'cintura', 'cadera', 'pecho', 'brazo', 'pierna']
 export const textoCampo: Record<CampoMedida, string> = {
@@ -151,11 +151,6 @@ export const medida = (c: CampoMedida, v: number | null) =>
 /** Diferencia con signo: +0,4 / −1,2 (signo menos tipográfico). */
 export const diferencia = (v: number) =>
   `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toLocaleString('es-AR', { maximumFractionDigits: 1 })}`
-
-export const textoApto: Record<SituacionApto, string> = { SinCargar: 'Sin cargar', Vigente: 'Vigente', PorVencer: 'Por vencer', Vencido: 'Vencido' }
-export const tonoApto: Record<SituacionApto, Tono> = { SinCargar: 'neutro', Vigente: 'ok', PorVencer: 'aviso', Vencido: 'error' }
-export const textoCertificado: Record<EstadoCertificado, string> = { Pendiente: 'Pendiente de revisión', Aprobado: 'Aprobado', Rechazado: 'Rechazado' }
-export const tonoCertificado: Record<EstadoCertificado, Tono> = { Pendiente: 'info', Aprobado: 'ok', Rechazado: 'error' }
 
 export const poses: PoseFoto[] = ['Frente', 'Perfil', 'Espalda']
 
@@ -179,7 +174,6 @@ const nombresEntidad: Record<string, string> = {
   Plan: 'Plan',
   Usuario: 'Sesión',
   Asistencia: 'Asistencia',
-  CertificadoAptitud: 'Apto físico',
   Dispositivo: 'Lector',
   Profesor: 'Profesor',
   Rutina: 'Rutina',
@@ -201,8 +195,6 @@ const nombresAccion: Record<string, string> = {
   Cancelacion: 'Cancelación',
   IngresoManual: 'Ingreso manual',
   Ingreso: 'Inicio de sesión',
-  AptoFisico: 'Apto físico',
-  CertificadoSubido: 'Subió certificado',
   Rechazo: 'Rechazo',
   Activacion: 'Activación',
   Desactivacion: 'Desactivación',

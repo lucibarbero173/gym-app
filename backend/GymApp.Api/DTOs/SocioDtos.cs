@@ -34,8 +34,7 @@ public record SocioDetalleDto(
     DateOnly? FechaNacimiento,
     EstadoSocio Estado,
     DateTime FechaInscripcion,
-    ContactoEmergenciaDto ContactoEmergencia,
-    DateOnly? AptoFisicoVencimiento);
+    ContactoEmergenciaDto ContactoEmergencia);
 
 public record CrearSocioRequest(
     [Required(ErrorMessage = "El nombre es obligatorio."), MaxLength(100)] string Nombre,

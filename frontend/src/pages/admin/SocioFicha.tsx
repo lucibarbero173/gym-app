@@ -22,7 +22,6 @@ import { TarjetaAcceso } from './TarjetaAcceso'
 import { TarjetaHistorial } from './TarjetaHistorial'
 import { TarjetaRiesgo } from './TarjetaRiesgo'
 import { TarjetaLogros } from '../../components/TarjetaLogros'
-import { TarjetaApto } from './TarjetaApto'
 import { TarjetaRutinas } from './TarjetaRutinas'
 import { AnularPagoModal, AsignarPlanModal, CambiarEstadoModal, RegistrarPagoModal } from './Modales'
 
@@ -123,10 +122,6 @@ export function SocioFicha() {
 
         <TarjetaRiesgo socioId={id} />
         <TarjetaLogros socioId={id} />
-
-        <TarjetaApto socioId={id} onVencimiento={(v) => socio.setDatos({ ...s, aptoFisicoVencimiento: v })} />
-
-        <TarjetaRutinas socioId={id} />
 
         <Tarjeta
           titulo="Membresías y cuotas"
@@ -242,6 +237,8 @@ export function SocioFicha() {
             </div>
           )}
         </Tarjeta>
+
+        <TarjetaRutinas socioId={id} />
 
         <TarjetaHistorial socioId={id} />
       </div>

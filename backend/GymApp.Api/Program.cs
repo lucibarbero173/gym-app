@@ -133,7 +133,6 @@ builder.Services.AddScoped<IEntrenamientoService, EntrenamientoService>();
 builder.Services.AddScoped<IAlumnoService, AlumnoService>();
 builder.Services.AddScoped<IObjetivoService, ObjetivoService>();
 builder.Services.AddScoped<IEvolucionService, EvolucionService>();
-builder.Services.AddScoped<IAptitudService, AptitudService>();
 builder.Services.AddScoped<IDashboardSocioService, DashboardSocioService>();
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
 builder.Services.AddScoped<IAlertasService, AlertasService>();

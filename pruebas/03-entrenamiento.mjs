@@ -28,7 +28,7 @@ const pedro = (await iniciarSesion(nuevo.email, nuevo.password)).d.token
 // Alumnos
 r = await req(pedro, 'GET', '/alumnos'); ok('Pedro sin alumnos', r.s === 200 && r.d.length === 0)
 r = await req(pedro, 'GET', '/alumnos?todos=true&busqueda=gomez'); ok('busca socios activos (sin acentos)', r.s === 200 && r.d.length === 1, r.d[0]?.nombre + ' ' + r.d[0]?.apellido); const anaId = r.d[0]?.id
-r = await req(pedro, 'GET', `/alumnos/${anaId}`); ok('ficha de alumno sin datos sensibles', r.s === 200 && !('aptoFisicoVencimiento' in r.d) && !('dni' in r.d), Object.keys(r.d).join(','))
+r = await req(pedro, 'GET', `/alumnos/${anaId}`); ok('ficha de alumno sin datos sensibles', r.s === 200 && !('dni' in r.d), Object.keys(r.d).join(','))
 
 // Rutina de Pedro para Ana
 const rutinaBase = (dias) => ({ socioId: anaId, nombre: 'Fuerza inicial', objetivo: 'Fuerza', fechaInicio: hoy, dias })

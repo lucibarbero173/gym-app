@@ -288,8 +288,7 @@ public class SocioService(
     private static SocioDetalleDto ADetalle(Socio s) => new(
         s.Id, s.Nombre, s.Apellido, s.Dni, s.Usuario.Email!, s.Usuario.EmailConfirmed, s.Telefono, s.FechaNacimiento,
         s.Estado, s.FechaInscripcion,
-        new ContactoEmergenciaDto(s.ContactoEmergencia.Nombre, s.ContactoEmergencia.Telefono, s.ContactoEmergencia.Vinculo),
-        s.AptoFisicoVencimiento);
+        new ContactoEmergenciaDto(s.ContactoEmergencia.Nombre, s.ContactoEmergencia.Telefono, s.ContactoEmergencia.Vinculo));
 
     private sealed record CuotaBreve(DateOnly Inicio, DateOnly Vencimiento);
 }

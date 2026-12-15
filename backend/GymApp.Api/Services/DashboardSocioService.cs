@@ -18,7 +18,6 @@ public class DashboardSocioService(
     AppDbContext db,
     ISocioService socios,
     IObjetivoService objetivos,
-    IAptitudService aptitud,
     IUsuarioActual usuarioActual,
     IReloj reloj,
     IOptions<GimnasioOptions> gimnasio) : IDashboardSocioService
@@ -81,7 +80,6 @@ public class DashboardSocioService(
             calorias,
             pesos.Count == 0,
             peso,
-            await aptitud.SituacionAsync(socioId),
             await objetivos.ObtenerAsync(socioId));
     }
 

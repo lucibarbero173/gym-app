@@ -51,7 +51,7 @@ export function IngresoManualModal({ socio: inicial, onCerrar, onListo }: { soci
   return (
     <Modal titulo="Ingreso manual" onCerrar={onCerrar}>
       <form onSubmit={enviar}>
-        <Alerta tipo="aviso">El ingreso manual no valida la cuota ni el apto físico. Queda registrado en el historial con tu usuario.</Alerta>
+        <Alerta tipo="aviso">El ingreso manual no valida la cuota. Queda registrado en el historial con tu usuario.</Alerta>
         {socio ? (
           <Campo label="Socio">
             <div className="fila-entre">

@@ -67,7 +67,7 @@ Importe, fecha, medio de pago (efectivo, transferencia, tarjeta, Mercado Pago) y
 
 ### Asistencias y control de acceso
 - Ingreso con QR: cada socio tiene en su app un **QR dinámico** (un token que cambia cada pocos segundos, para que no sirva una captura de pantalla). En recepción se escanea con una tablet o una webcam. Como alternativa, ingreso por DNI en un kiosco.
-- Al ingresar, el sistema valida automáticamente la membresía. Bloquea el acceso si hay deuda, si la membresía está vencida, si el socio está suspendido o si el apto físico está vencido, y muestra el motivo.
+- Al ingresar, el sistema valida automáticamente la membresía. Bloquea el acceso si hay deuda, si la membresía está vencida o si el socio está suspendido, y muestra el motivo.
 - Registra la hora de entrada y la de salida, y guarda el historial de visitas.
 - Muestra en tiempo real cuántas personas hay adentro (SignalR) y los horarios más concurridos.
 
@@ -75,17 +75,9 @@ Decisiones de implementación (Fase 2):
 - **Lectores sin persona:** no hay rol Recepción. Cada lector (tablet, PC con lector QR USB o webcam) es un `Dispositivo` que el admin da de alta; se vincula una vez abriendo `/kiosco?vincular=TOKEN` y después se autentica con el header `X-Dispositivo-Token` (esquema `Dispositivo`, en la base solo se guarda el hash SHA-256). Puede usar `POST /api/acceso/qr`, `POST /api/acceso/dni` y `GET /api/acceso/ocupacion`, nada más.
 - **QR:** `LD1.{socioId}.{expUnix}.{nonce}.{firma}` con HMAC (clave derivada de `Jwt:Key`), válido `Gimnasio:QrValidezSegundos` (30 s) y de un solo uso.
 - **Deuda:** una cuota impaga se puede pagar hasta el día `Gimnasio:DiaLimitePago` (10) inclusive del mes en que empieza; si empieza después de ese día, el límite es la fecha de inicio. Pasado el límite con saldo > 0, se bloquea. Antes, solo se avisa.
-- **Apto físico** (`Socio.AptoFisicoVencimiento`): sin cargar, deja pasar con aviso; cargado y vencido, bloquea.
 - **Salida:** volver a escanear con una asistencia abierta registra la salida. Si no, `CierreAsistenciasBackgroundService` la cierra sola a las `Gimnasio:HorasMaximasEstadia` (3) horas.
 - Los rechazos quedan en `IntentoAcceso`. El ingreso manual (solo admin) saltea las reglas, pide motivo y queda en el Historial.
 - Hub SignalR `/hubs/ocupacion` (requiere usuario logueado): evento `ocupacion` para todos y `acceso` solo para el grupo `admins`.
-
-### Aptitud física
-Certificado médico de aptitud física (archivo) con su fecha de vencimiento.
-
-Decisiones de implementación (Fase 4):
-- El socio sube el certificado (PDF o foto) desde la app y queda **Pendiente**; el admin lo ve, lo aprueba (puede corregir la fecha) o lo rechaza con un motivo que ve el socio. El admin también puede cargarlo directo en recepción (queda Aprobado). Un pendiente nuevo reemplaza al anterior.
-- Solo al aprobarse cambia `Socio.AptoFisicoVencimiento` (el que usa el control de acceso): toma el vencimiento más lejano de los aprobados. Ya no hay forma de cargar la fecha sin certificado.
 
 ### Rutinas
 - Rutina: profesor asignado, socio, objetivo, fechas y días de la semana.
@@ -96,7 +88,7 @@ Decisiones de implementación (Fase 4):
 Decisiones de implementación (Fase 3):
 - **Profesor:** entidad propia vinculada a un usuario de Identity con rol Profesor. Un profe inactivo no puede loguearse y su token deja de servir. Panel propio en `/api/profesor/...` (resumen, perfil, sus horarios).
 - **Horarios** = turnos de los profesores (día, desde, hasta, actividad), no clases grupales. Sin superposiciones para el mismo profe.
-- **Alumnos de un profe** = socios a los que les armó una rutina. Cualquier profe puede buscar entre los socios activos para armarle una nueva. El profe no ve DNI, pagos ni apto físico.
+- **Alumnos de un profe** = socios a los que les armó una rutina. Cualquier profe puede buscar entre los socios activos para armarle una nueva. El profe no ve DNI ni pagos.
 - **Permisos de rutinas:** un profe ve todas las rutinas pero solo edita las suyas; puede duplicar una ajena (la copia es suya). El admin edita todas y las reasigna.
 - **Estados de rutina:** Borrador → Activa → Finalizada. Un socio tiene a lo sumo una Activa (índice único filtrado); activar una nueva finaliza la anterior. El socio solo ve la activa. El Borrador queda como punto de entrada para rutinas armadas con IA, más adelante.
 - La rutina se organiza en días (A, B, C…) con días de la semana sugeridos (máscara de bits, Lunes = bit 0).
@@ -148,17 +140,15 @@ Decisiones de implementación (Fase 7):
 Un `BackgroundService` que corre una vez por día y genera notificaciones internas (el envío por email o WhatsApp queda para más adelante):
 - Cuota por vencer y recordatorio de pago
 - Socios que llevan muchos días sin venir
-- Certificados de aptitud física por vencer
 - Cumpleaños de socios
 - Mantenimiento preventivo de máquinas
 
 Decisiones de implementación (Fase 5):
 - **Notificaciones internas** (`Notificacion`): por usuario, con una `Clave` única por usuario que evita duplicados (correr el proceso dos veces no repite avisos). Se ven en la campanita de la barra superior (cada 2 minutos y al cambiar de pantalla) y en `/{rol}/notificaciones`. Las leídas se borran a los `Alertas:DiasRetencion` (90) días; las demás, al doble.
 - **Proceso diario** (`AlertasBackgroundService` → `IAlertasService`): revisa cada 5 minutos y corre una vez por día pasada `Alertas:Hora` (8:00, zona del gimnasio); si el servidor estaba apagado, corre al arrancar. Cada corrida queda en `EjecucionAlertas`. El admin puede correrlo a mano desde Historial.
-- **Al socio:** cuota por vencer (a `DiasAvisoCuota` (7) días y el día anterior, si no tiene la renovación cargada), recordatorio de pago (a `DiasAvisoPago` (3) días del límite y el último día), `DiasSinVenir` (15) días sin venir con la cuota vigente, apto por vencer (a `DiasAvisoApto` (15) días y el día que vence) y feliz cumpleaños (los del 29/2 lo festejan el 28/2 en años no bisiestos).
+- **Al socio:** cuota por vencer (a `DiasAvisoCuota` (7) días y el día anterior, si no tiene la renovación cargada), recordatorio de pago (a `DiasAvisoPago` (3) días del límite y el último día), `DiasSinVenir` (15) días sin venir con la cuota vigente y feliz cumpleaños (los del 29/2 lo festejan el 28/2 en años no bisiestos).
 - **Al profesor:** alumno con su rutina activa que no viene hace 15 días, alumno para subir la carga (una vez por ejercicio y peso) y cumpleaños de sus alumnos (cualquier rutina suya). El umbral de "no vienen" de su inicio es el mismo `Alertas:DiasSinVenir`.
-- **Al administrador:** un **resumen por tipo y por día** (cuotas por vencer, deuda, sin venir, aptos por vencer, cumpleaños), con link a la lista filtrada (o a la ficha si es uno solo). Si se vuelve a correr en el día, el resumen se reescribe con los datos nuevos y vuelve a quedar sin leer.
-- **Por evento:** cuando el socio sube un apto, aviso a los admins; al aprobarlo o rechazarlo, aviso al socio (con el motivo) y el aviso de los admins se da por leído.
+- **Al administrador:** un **resumen por tipo y por día** (cuotas por vencer, deuda, sin venir, cumpleaños), con link a la lista filtrada (o a la ficha si es uno solo). Si se vuelve a correr en el día, el resumen se reescribe con los datos nuevos y vuelve a quedar sin leer.
 - El mantenimiento preventivo de máquinas se sumó con Equipamiento (Fase 8). Email y WhatsApp, más adelante.
 
 ### Predicción de abandono
@@ -190,7 +180,7 @@ Registro de gastos del gimnasio (categoría, importe, fecha), para calcular la r
 
 Decisiones de implementación (Fase 6):
 - `CategoriaGasto` editable por el admin (arranca con Alquiler, Sueldos, Servicios, Mantenimiento, Equipamiento, Limpieza, Impuestos, Marketing y Otros). No se borran: se desactivan, y los gastos viejos las conservan.
-- `Gasto`: fecha (`DateOnly`), categoría, descripción, importe, medio de pago, proveedor, comprobante privado opcional (PDF o foto, como los aptos) y `EsFijo`. Anular pide motivo (borrado lógico). Todo queda en el Historial.
+- `Gasto`: fecha (`DateOnly`), categoría, descripción, importe, medio de pago, proveedor, comprobante privado opcional (PDF o foto) y `EsFijo`. Anular pide motivo (borrado lógico). Todo queda en el Historial.
 - **Gastos fijos:** los marcados como fijos del mes anterior que todavía no se cargaron (misma categoría y descripción) se proponen en la pantalla de Gastos; el admin revisa fecha e importe y confirma. No se cargan solos.
 
 ### Historial
@@ -210,9 +200,13 @@ Decisiones de implementación (Fase 5):
 - Porcentaje de socios que asisten con regularidad
 - Socios en riesgo de abandono
 
+## Fuera de alcance
+
+- **Apto físico:** existió hasta diciembre de 2026 y se quitó por decisión de producto (los gimnasios casi no lo usan). No volver a sumarlo salvo pedido expreso.
+
 ## Privacidad
 
-Los certificados médicos, las fotos de progreso y las medidas corporales son datos sensibles (datos de salud). Solo los ve el propio socio, y el certificado también el administrador. Los profesores no ven las fotos, salvo que el socio lo autorice.
+Las fotos de progreso y las medidas corporales son datos sensibles (datos de salud). Solo los ve el propio socio. Los profesores no ven las fotos, salvo que el socio lo autorice.
 
 ## Plan de trabajo por fases
 
@@ -221,7 +215,7 @@ Trabajar **una fase por vez**. Al terminar cada una: compila, corre la migració
 1. **Base:** login con JWT, roles, seed de un administrador inicial, Socios (CRUD), Planes, Membresías, Pagos y cuotas. Layouts del front por rol.
 2. **Acceso:** asistencias, ingreso con QR dinámico y por DNI, validación y bloqueo, ocupación en tiempo real.
 3. **Entrenamiento:** profesores, horarios, rutinas, registro de pesos, videos, aviso para subir la carga.
-4. **Socio:** dashboard personal, evolución (peso, medidas, fotos privadas, gráficos), aptitud física.
+4. **Socio:** dashboard personal, evolución (peso, medidas, fotos privadas, gráficos).
 5. **Alertas e historial:** BackgroundService de alertas y auditoría.
 6. **Negocio:** gastos, Gym Intelligence, predicción de abandono.
 7. **Gamificación.**

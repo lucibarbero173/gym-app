@@ -22,8 +22,8 @@ public interface IAccesoService
 
 /// <summary>
 /// Reglas de ingreso. Bloquean: socio suspendido o inactivo, sin membresía vigente, cuota impaga después
-/// del día límite, accesos del plan agotados y apto físico vencido. No bloquean (solo avisan): apto no
-/// cargado, cuota impaga dentro del plazo y cuota por vencer.
+/// del día límite y accesos del plan agotados. No bloquean (solo avisan): cuota impaga dentro del plazo
+/// y cuota por vencer.
 /// Si el socio ya está adentro, el escaneo registra la salida.
 /// </summary>
 public class AccesoService(
@@ -182,14 +182,6 @@ public class AccesoService(
         // Los textos son neutros: los lee el socio en el kiosco y el admin en la ficha.
         if (socio.Estado == EstadoSocio.Suspendido) motivos.Add("La cuenta está suspendida. Hay que pasar por recepción.");
         if (socio.Estado == EstadoSocio.Inactivo) motivos.Add("La cuenta está dada de baja. Hay que pasar por recepción.");
-
-        // Apto físico: vencido bloquea; no cargado solo avisa.
-        if (socio.AptoFisicoVencimiento is null)
-            avisos.Add("Falta el apto físico: hay que traerlo a recepción.");
-        else if (socio.AptoFisicoVencimiento < hoy)
-            motivos.Add($"El apto físico venció el {F(socio.AptoFisicoVencimiento.Value)}.");
-        else if (socio.AptoFisicoVencimiento.Value.DayNumber - hoy.DayNumber <= _op.DiasAvisoVencimiento)
-            avisos.Add($"El apto físico vence el {F(socio.AptoFisicoVencimiento.Value)}.");
 
         var membresias = await db.Membresias.AsNoTracking()
             .Where(m => m.SocioId == socio.Id && m.Estado == EstadoMembresia.Activa && m.FechaInicio <= hoy)

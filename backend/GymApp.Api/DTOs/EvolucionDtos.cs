@@ -46,37 +46,6 @@ public record FotoDto(int Id, DateOnly Fecha, PoseFoto Pose, int Ancho, int Alto
 
 public record PrivacidadDto(bool CompartirFotosConProfesores);
 
-// ---------- Aptitud física ----------
-
-public record CertificadoDto(
-    int Id,
-    DateOnly Vencimiento,
-    EstadoCertificado Estado,
-    bool EsPdf,
-    DateTime FechaSubida,
-    bool SubidoPorSocio,
-    DateTime? FechaRevision,
-    string? MotivoRechazo);
-
-public record CertificadoPendienteDto(
-    int Id,
-    int SocioId,
-    string Socio,
-    DateOnly Vencimiento,
-    bool EsPdf,
-    DateTime FechaSubida);
-
-/// <summary>Situación del apto: SinCargar, Vigente, PorVencer o Vencido.</summary>
-public record AptoDto(
-    string Situacion,
-    DateOnly? Vencimiento,
-    CertificadoDto? Pendiente,
-    IReadOnlyList<CertificadoDto> Certificados);
-
-public record AprobarCertificadoRequest(DateOnly Vencimiento);
-
-public record RechazarCertificadoRequest(string Motivo);
-
 // ---------- Objetivos ----------
 
 public record ObjetivoPesoDto(
@@ -117,11 +86,8 @@ public record DashboardSocioDto(
     /// <summary>True si se estimó con el peso de referencia porque no cargó el suyo.</summary>
     bool CaloriasConPesoReferencia,
     PesoResumenDto? Peso,
-    AptoDto Apto,
     ObjetivosDto Objetivos);
 
 // ---------- Formularios de subida (multipart) ----------
 
 public record SubirFotoForm(IFormFile Archivo, DateOnly? Fecha, PoseFoto Pose);
-
-public record SubirCertificadoForm(IFormFile Archivo, DateOnly Vencimiento);

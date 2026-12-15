@@ -269,64 +269,6 @@ namespace GymApp.Api.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GymApp.Api.Models.CertificadoAptitud", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Archivo")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("ContentType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("Estado")
-                        .IsRequired()
-                        .HasMaxLength(15)
-                        .HasColumnType("character varying(15)");
-
-                    b.Property<DateTime?>("FechaRevision")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("FechaSubida")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("MotivoRechazo")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<Guid?>("RevisadoPorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("SocioId")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("SubidoPorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly>("Vencimiento")
-                        .HasColumnType("date");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Estado");
-
-                    b.HasIndex("RevisadoPorId");
-
-                    b.HasIndex("SubidoPorId");
-
-                    b.HasIndex("SocioId", "FechaSubida");
-
-                    b.ToTable("CertificadosAptitud", (string)null);
-                });
-
             modelBuilder.Entity("GymApp.Api.Models.Desafio", b =>
                 {
                     b.Property<int>("Id")
@@ -1743,9 +1685,6 @@ namespace GymApp.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<DateOnly?>("AptoFisicoVencimiento")
-                        .HasColumnType("date");
-
                     b.Property<bool>("CompartirFotosConProfesores")
                         .HasColumnType("boolean");
 
@@ -2034,32 +1973,6 @@ namespace GymApp.Api.Migrations
                     b.Navigation("Premio");
 
                     b.Navigation("Socio");
-                });
-
-            modelBuilder.Entity("GymApp.Api.Models.CertificadoAptitud", b =>
-                {
-                    b.HasOne("GymApp.Api.Models.ApplicationUser", "RevisadoPor")
-                        .WithMany()
-                        .HasForeignKey("RevisadoPorId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("GymApp.Api.Models.Socio", "Socio")
-                        .WithMany()
-                        .HasForeignKey("SocioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("GymApp.Api.Models.ApplicationUser", "SubidoPor")
-                        .WithMany()
-                        .HasForeignKey("SubidoPorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("RevisadoPor");
-
-                    b.Navigation("Socio");
-
-                    b.Navigation("SubidoPor");
                 });
 
             modelBuilder.Entity("GymApp.Api.Models.DesafioCumplido", b =>

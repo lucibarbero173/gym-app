@@ -39,7 +39,7 @@ export function useArchivoPrivado(ruta: string | null) {
 }
 
 /**
- * Abre un archivo privado (por ejemplo un certificado en PDF) en otra pestaña.
+ * Abre un archivo privado (por ejemplo un comprobante en PDF) en otra pestaña.
  * La pestaña se abre antes de pedir el archivo para que el navegador no la bloquee como ventana emergente.
  */
 export async function abrirArchivoPrivado(ruta: string) {

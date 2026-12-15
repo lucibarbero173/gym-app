@@ -1,5 +1,5 @@
 // Fase 5: historial, notificaciones y alertas diarias.
-import { API, CLAVE_ADMIN, CLAVE_DEV, dia, fin, hoy, login, msg, ok, req } from './comun.mjs'
+import { CLAVE_ADMIN, CLAVE_DEV, dia, fin, hoy, login, msg, ok, req } from './comun.mjs'
 
 const sufijo = String(Date.now()).slice(-7)
 
@@ -72,16 +72,6 @@ r = await req(lucTok, 'GET', '/notificaciones/cantidad'); ok('baja la cantidad',
 r = await req(tomTok, 'PUT', `/notificaciones/${nl[1].id}/leida`); ok('no marca una ajena → 404', r.s === 404, msg(r))
 r = await req(lucTok, 'GET', '/notificaciones?soloSinLeer=true'); ok('filtra sin leer', r.d.items.every((n) => !n.leida) && r.d.items.length === antes - 1)
 r = await req(lucTok, 'PUT', '/notificaciones/leer-todas'); r = await req(lucTok, 'GET', '/notificaciones/cantidad'); ok('leer todas', r.d.sinLeer === 0)
-
-// ---------- Apto: eventos ----------
-const fd = new FormData(); fd.append('archivo', new File([Buffer.from('%PDF-1.4\n%prueba\n')], 'apto.pdf', { type: 'application/pdf' })); fd.append('vencimiento', dia(365))
-let res = await fetch(API + '/mi/apto', { method: 'POST', headers: { Authorization: 'Bearer ' + lucTok }, body: fd }); ok('socia sube apto', res.status === 200, String(res.status))
-r = await req(admin, 'GET', '/notificaciones?soloSinLeer=true&tamanioPagina=50'); const aviso = r.d.items.find((n) => n.tipo === 'AptoParaRevisar' && n.mensaje.includes('Lucía'))
-ok('admin: aviso de apto para revisar', !!aviso, aviso?.mensaje)
-const pend = (await req(admin, 'GET', '/aptos/pendientes')).d.find((p) => p.socioId === lucia.id)
-r = await req(admin, 'PUT', `/aptos/${pend.id}/rechazar`, { motivo: 'No se lee la firma' }); ok('admin rechaza', r.s === 200, msg(r))
-r = await req(admin, 'GET', '/notificaciones?soloSinLeer=true&tamanioPagina=50'); ok('el aviso de revisión queda resuelto', !r.d.items.some((n) => n.id === aviso.id))
-r = await req(lucTok, 'GET', '/notificaciones'); ok('socia: le avisan el rechazo con motivo', r.d.items.some((n) => n.tipo === 'AptoRechazado' && n.mensaje.includes('firma')))
 
 // ---------- Historial de la socia ----------
 r = await req(admin, 'GET', `/historial?socioId=${lucia.id}`); ok('historial filtrado por socia', r.s === 200 && r.d.items.length >= 3 && r.d.items.every((h) => h.socioId === lucia.id), r.d.items.map((h) => h.accion).join(', '))

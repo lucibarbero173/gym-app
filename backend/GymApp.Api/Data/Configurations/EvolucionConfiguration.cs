@@ -32,24 +32,6 @@ public class FotoProgresoConfiguration : IEntityTypeConfiguration<FotoProgreso>
     }
 }
 
-public class CertificadoAptitudConfiguration : IEntityTypeConfiguration<CertificadoAptitud>
-{
-    public void Configure(EntityTypeBuilder<CertificadoAptitud> builder)
-    {
-        builder.ToTable("CertificadosAptitud");
-        builder.Property(c => c.Estado).HasConversion<string>().HasMaxLength(15);
-        builder.Property(c => c.Archivo).HasMaxLength(200).IsRequired();
-        builder.Property(c => c.ContentType).HasMaxLength(50).IsRequired();
-        builder.Property(c => c.MotivoRechazo).HasMaxLength(300);
-
-        builder.HasIndex(c => new { c.SocioId, c.FechaSubida });
-        builder.HasIndex(c => c.Estado);
-        builder.HasOne(c => c.Socio).WithMany().HasForeignKey(c => c.SocioId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne(c => c.SubidoPor).WithMany().HasForeignKey(c => c.SubidoPorId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(c => c.RevisadoPor).WithMany().HasForeignKey(c => c.RevisadoPorId).OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
 public class ObjetivoSocioConfiguration : IEntityTypeConfiguration<ObjetivoSocio>
 {
     public void Configure(EntityTypeBuilder<ObjetivoSocio> builder)

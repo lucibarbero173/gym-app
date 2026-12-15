@@ -10,8 +10,8 @@ namespace GymApp.Api.Data;
 
 /// <summary>
 /// Datos de demostración (solo Development, con <c>dotnet run -- --demo</c>, sobre una base recién creada):
-/// 3 profesores, ~60 socios con siete meses de historia (cuotas, pagos, asistencias, rutinas, sesiones, mediciones,
-/// aptos), gastos del gimnasio, premios y desafíos. Al final procesa la gamificación y corre las alertas del día.
+/// 3 profesores, ~60 socios con siete meses de historia (cuotas, pagos, asistencias, rutinas, sesiones, mediciones),
+/// gastos del gimnasio, premios y desafíos. Al final procesa la gamificación y corre las alertas del día.
 /// Todo es aleatorio pero reproducible (semilla fija), relativo a la fecha de hoy.
 /// </summary>
 public static class DemoSeeder
@@ -504,26 +504,6 @@ public static class DemoSeeder
         }
         await db.SaveChangesAsync();
 
-        // ---------- Aptos físicos ----------
-        foreach (var (d, socio, _) in socios.Where(s => s.Def.Perfil is not (Perfil.Baja or Perfil.Inactivo)))
-        {
-            if (d.Email == "nicolas@gym.local") continue; // recién llegado: todavía no lo trajo
-            var pendiente = d.Email == "tomas@gym.local";
-            var vence = d.Email == "agustina@gym.local" ? hoy.AddDays(10) : hoy.AddDays(rnd.Next(40, 330));
-            var subido = DateOnly.FromDateTime(reloj.ALocal(socio.FechaInscripcion));
-            var archivo = await almacenamiento.GuardarAsync("certificados", socio.Id, PdfCertificado($"{d.Nombre} {d.Apellido}", vence), "pdf");
-            db.CertificadosAptitud.Add(new CertificadoAptitud
-            {
-                SocioId = socio.Id, Vencimiento = vence, Archivo = archivo, ContentType = Archivos.ContentTypePdf,
-                Estado = pendiente ? EstadoCertificado.Pendiente : EstadoCertificado.Aprobado,
-                FechaSubida = pendiente ? ahoraUtc.AddHours(-3) : Momento(subido, 11, 0),
-                SubidoPorId = pendiente ? socio.UsuarioId : adminId ?? socio.UsuarioId,
-                FechaRevision = pendiente ? null : Momento(subido, 11, 5), RevisadoPorId = pendiente ? null : adminId
-            });
-            if (!pendiente) socio.AptoFisicoVencimiento = vence;
-        }
-        await db.SaveChangesAsync();
-
         // ---------- Gastos ----------
         var categorias = await db.CategoriasGasto.ToDictionaryAsync(c => c.Nombre, c => c.Id);
         for (var k = 11; k >= 0; k--)
@@ -660,32 +640,4 @@ public static class DemoSeeder
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
         return sb.ToString().Normalize(NormalizationForm.FormC);
     }
-
-    /// <summary>Un PDF mínimo de una página, para que el certificado de demo se pueda abrir.</summary>
-    private static byte[] PdfCertificado(string nombre, DateOnly vence)
-    {
-        var texto = $"Certificado de aptitud fisica - {SinAcentos(nombre)} - Vence el {vence:dd/MM/yyyy} (datos de demo)";
-        var contenido = $"BT /F1 14 Tf 50 780 Td ({texto}) Tj ET";
-        string[] objetos =
-        [
-            "<< /Type /Catalog /Pages 2 0 R >>",
-            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-            $"<< /Length {contenido.Length} >>\nstream\n{contenido}\nendstream",
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
-        ];
-        var sb = new StringBuilder("%PDF-1.4\n");
-        var offsets = new List<int>();
-        for (var i = 0; i < objetos.Length; i++)
-        {
-            offsets.Add(sb.Length);
-            sb.Append($"{i + 1} 0 obj\n{objetos[i]}\nendobj\n");
-        }
-        var xref = sb.Length;
-        sb.Append($"xref\n0 {objetos.Length + 1}\n0000000000 65535 f \n");
-        foreach (var o in offsets) sb.Append($"{o:D10} 00000 n \n");
-        sb.Append($"trailer\n<< /Size {objetos.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
-        return Encoding.ASCII.GetBytes(sb.ToString());
-    }
-
 }

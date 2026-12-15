@@ -64,7 +64,6 @@ export interface SocioDetalle {
   estado: EstadoSocio
   fechaInscripcion: string
   contactoEmergencia: ContactoEmergencia
-  aptoFisicoVencimiento: FechaISO | null
 }
 
 export interface GuardarSocio {
@@ -498,7 +497,7 @@ export interface ProgresoEjercicio {
   puntos: { fecha: FechaISO; pesoMaximo: number | null; repeticionesTotales: number; volumen: number; series: number }[]
 }
 
-// ---------- Fase 4: evolución, fotos, aptitud física y dashboard ----------
+// ---------- Fase 4: evolución, fotos y dashboard ----------
 
 export type CampoMedida = 'peso' | 'cintura' | 'cadera' | 'pecho' | 'brazo' | 'pierna'
 
@@ -537,36 +536,6 @@ export interface Foto {
   alto: number
 }
 
-export type EstadoCertificado = 'Pendiente' | 'Aprobado' | 'Rechazado'
-export type SituacionApto = 'SinCargar' | 'Vigente' | 'PorVencer' | 'Vencido'
-
-export interface Certificado {
-  id: number
-  vencimiento: FechaISO
-  estado: EstadoCertificado
-  esPdf: boolean
-  fechaSubida: string
-  subidoPorSocio: boolean
-  fechaRevision: string | null
-  motivoRechazo: string | null
-}
-
-export interface CertificadoPendiente {
-  id: number
-  socioId: number
-  socio: string
-  vencimiento: FechaISO
-  esPdf: boolean
-  fechaSubida: string
-}
-
-export interface Apto {
-  situacion: SituacionApto
-  vencimiento: FechaISO | null
-  pendiente: Certificado | null
-  certificados: Certificado[]
-}
-
 export interface Objetivos {
   peso: { meta: number; inicial: number; actual: number | null; porcentaje: number; desde: FechaISO; alcanzado: FechaISO | null } | null
   dias: { meta: number; estaSemana: number; semanasCumplidasMes: number; semanasMes: number } | null
@@ -581,7 +550,6 @@ export interface DashboardSocio {
   caloriasEstimadas: number
   caloriasConPesoReferencia: boolean
   peso: { actual: number; fecha: FechaISO; diferencia: number | null; comparadoCon: FechaISO | null } | null
-  apto: Apto
   objetivos: Objetivos
 }
 
@@ -591,12 +559,8 @@ export type TipoNotificacion =
   | 'CuotaPorVencer'
   | 'RecordatorioPago'
   | 'SinVenir'
-  | 'AptoPorVencer'
   | 'Cumpleanios'
   | 'SubirCarga'
-  | 'AptoParaRevisar'
-  | 'AptoAprobado'
-  | 'AptoRechazado'
   | 'Resumen'
   | 'MedallaGanada'
   | 'DesafioCumplido'

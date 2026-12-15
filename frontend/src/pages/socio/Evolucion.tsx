@@ -1,18 +1,16 @@
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '../../components/ui'
-import { AptoPanel } from './AptoPanel'
 import { FotosPanel } from './FotosPanel'
 import { MedidasPanel } from './MedidasPanel'
 
 const pestanias = [
   { id: 'medidas', texto: 'Peso y medidas' },
   { id: 'fotos', texto: 'Fotos' },
-  { id: 'apto', texto: 'Apto físico' },
 ] as const
 
 type Pestania = (typeof pestanias)[number]['id']
 
-/** Evolución del socio: peso, medidas, fotos de progreso y apto físico. Todo privado. */
+/** Evolución del socio: peso, medidas y fotos de progreso. Todo privado. */
 export function Evolucion() {
   const [params, setParams] = useSearchParams()
   const pedida = params.get('tab')
@@ -39,7 +37,6 @@ export function Evolucion() {
       <div role="tabpanel" id={`panel-${actual}`} aria-labelledby={`tab-${actual}`}>
         {actual === 'medidas' && <MedidasPanel />}
         {actual === 'fotos' && <FotosPanel />}
-        {actual === 'apto' && <AptoPanel />}
       </div>
     </>
   )

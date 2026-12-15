@@ -71,7 +71,6 @@ public class AlertasService(
             await CuotasPorVencerAsync(nuevas, admins, ct);
             await PagosAsync(nuevas, admins, ct);
             await SinVenirAsync(nuevas, admins, ct);
-            await AptosAsync(nuevas, admins, ct);
             await CumpleaniosAsync(nuevas, admins, ct);
             await SubirCargaAsync(nuevas);
             await RiesgoAsync(nuevas, admins);
@@ -209,34 +208,6 @@ public class AlertasService(
         if (ausentes.Count > 0)
             Resumen(nuevas, admins, "SinVenir", $"{Cantidad(ausentes.Count, "socio no viene", "socios no vienen")} hace {_op.DiasSinVenir} días o más",
                 $"Tienen la cuota vigente pero no vienen: {Nombres(ausentes)}.", LinkSocios(ausentes));
-    }
-
-    // ---------- Apto físico ----------
-
-    private async Task AptosAsync(List<NuevaNotificacion> nuevas, IReadOnlyList<Guid> admins, CancellationToken ct)
-    {
-        var hoy = reloj.Hoy;
-        var hasta = hoy.AddDays(_op.DiasAvisoApto);
-        var aptos = await db.Socios.AsNoTracking()
-            .Where(s => s.Estado == EstadoSocio.Activo && s.AptoFisicoVencimiento >= hoy && s.AptoFisicoVencimiento <= hasta)
-            .Select(s => new { Socio = new SocioInfo(s.Id, s.UsuarioId, s.Nombre, s.Apellido), Vence = s.AptoFisicoVencimiento!.Value })
-            .ToListAsync(ct);
-
-        foreach (var a in aptos)
-        {
-            var dias = a.Vence.DayNumber - hoy.DayNumber;
-            if (dias != _op.DiasAvisoApto && dias != 0) continue;
-            nuevas.Add(new NuevaNotificacion(a.Socio.UsuarioId, TipoNotificacion.AptoPorVencer,
-                dias == 0 ? "Tu apto físico vence hoy" : $"Tu apto físico vence en {dias} días",
-                dias == 0
-                    ? "Desde mañana no vas a poder entrar sin un certificado nuevo. Subilo desde Evolución."
-                    : $"Vence el {F(a.Vence)}. Pedí turno con tu médico y subí el nuevo desde Evolución.",
-                "/socio/evolucion?tab=apto", $"Apto:{a.Vence:yyyy-MM-dd}:{dias}", a.Socio.Id));
-        }
-
-        if (aptos.Count > 0)
-            Resumen(nuevas, admins, "Aptos", $"{Cantidad(aptos.Count, "apto físico vence", "aptos físicos vencen")} en los próximos {_op.DiasAvisoApto} días",
-                $"{Nombres(aptos.Select(a => a.Socio))}. Al vencer, se bloquea el ingreso hasta que haya un certificado nuevo.", LinkSocios(aptos.Select(a => a.Socio)));
     }
 
     // ---------- Cumpleaños ----------

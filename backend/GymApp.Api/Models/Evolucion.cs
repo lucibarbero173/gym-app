@@ -61,46 +61,6 @@ public class FotoProgreso
     public DateTime FechaSubida { get; set; }
 }
 
-public enum EstadoCertificado
-{
-    Pendiente,
-    Aprobado,
-    Rechazado
-}
-
-/// <summary>
-/// Certificado médico de aptitud física. Lo puede subir el socio (queda Pendiente hasta que el admin lo revisa)
-/// o el admin (queda Aprobado). Al aprobarse actualiza <see cref="Socio.AptoFisicoVencimiento"/>.
-/// </summary>
-public class CertificadoAptitud
-{
-    public int Id { get; set; }
-
-    public int SocioId { get; set; }
-    public Socio Socio { get; set; } = null!;
-
-    public DateOnly Vencimiento { get; set; }
-    public EstadoCertificado Estado { get; set; }
-
-    /// <summary>Clave del archivo en el almacenamiento privado.</summary>
-    public string Archivo { get; set; } = string.Empty;
-
-    /// <summary>application/pdf o image/jpeg.</summary>
-    public string ContentType { get; set; } = string.Empty;
-
-    /// <summary>Momento de la subida, en UTC.</summary>
-    public DateTime FechaSubida { get; set; }
-    public Guid SubidoPorId { get; set; }
-    public ApplicationUser SubidoPor { get; set; } = null!;
-
-    /// <summary>Momento de la revisión, en UTC.</summary>
-    public DateTime? FechaRevision { get; set; }
-    public Guid? RevisadoPorId { get; set; }
-    public ApplicationUser? RevisadoPor { get; set; }
-
-    public string? MotivoRechazo { get; set; }
-}
-
 public enum TipoObjetivo
 {
     /// <summary>Llegar a un peso corporal (bajar o subir, según el peso con el que empezó).</summary>

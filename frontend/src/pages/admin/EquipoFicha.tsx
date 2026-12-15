@@ -132,7 +132,7 @@ export function EquipoFicha() {
           {tareas.length === 0 ? (
             <Vacio>Sin tareas periódicas. Agregá una, por ejemplo "Lubricar, cada 30 días".</Vacio>
           ) : (
-            <ul className="lista-certificados">
+            <ul className="lista-archivos">
               {tareas.map((t) => {
                 const v = vencimientoTarea(t.diasRestantes)
                 return (

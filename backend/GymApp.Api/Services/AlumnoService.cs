@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace GymApp.Api.Services;
 
 /// <summary>
-/// Los socios vistos por un profesor: sin datos sensibles (apto físico, pagos, salud).
+/// Los socios vistos por un profesor: sin datos sensibles (pagos, salud).
 /// Sus alumnos son los socios a los que les armó una rutina; para armar una nueva puede buscar cualquier socio activo.
 /// </summary>
 public interface IAlumnoService

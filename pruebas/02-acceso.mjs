@@ -44,7 +44,7 @@ async function socio({ planId = largo, inicio, paga }) {
 const alDia = await socio({ inicio: dia(-45), paga: 1000 })
 e = await porDni(alDia.dni)
 ok('al día: entra', e.tipo === 'Entrada' && e.permitido && e.motivos.length === 0 && e.adentro === 1, j(e))
-ok('sin apto cargado entra con aviso', e.avisos.some((a) => a.includes('apto físico')), j(e))
+ok('con todo en orden no muestra avisos', e.avisos.length === 0, j(e))
 r = await reqLector(lector, 'GET', '/acceso/ocupacion'); ok('ocupación: 1', r.d.adentro === 1, msg(r))
 r = await req(admin, 'GET', '/asistencias/adentro'); ok('figura adentro', r.d.length === 1 && r.d[0].socioId === alDia.id, msg(r))
 e = await porDni(alDia.dni); ok('volver a escanear registra la salida', e.tipo === 'Salida' && e.adentro === 0, j(e))
@@ -87,18 +87,15 @@ e = await porDni('99999999'); ok('DNI inexistente: no entra', !e.permitido && e.
 
 // ---------- Lo que depende del paso del tiempo ----------
 if (sql) {
-  const conApto = await socio({ inicio: dia(-45), paga: 1000 })
-  sql(`UPDATE "Socios" SET "AptoFisicoVencimiento" = '${dia(-1)}' WHERE "Id" = ${conApto.id}`)
-  e = await porDni(conApto.dni); ok('apto vencido ayer: no entra', !e.permitido && e.motivos.some((m) => m.includes('apto físico venció')), j(e))
-  sql(`UPDATE "Socios" SET "AptoFisicoVencimiento" = '${hoy}' WHERE "Id" = ${conApto.id}`)
-  e = await porDni(conApto.dni); ok('apto que vence hoy: todavía entra', e.permitido, j(e))
-  sql(`UPDATE "Asistencias" SET "FechaEntrada" = now() - interval '4 hours' WHERE "SocioId" = ${conApto.id} AND "FechaSalida" IS NULL`)
+  const olvido = await socio({ inicio: dia(-45), paga: 1000 })
+  await porDni(olvido.dni)
+  sql(`UPDATE "Asistencias" SET "FechaEntrada" = now() - interval '4 hours' WHERE "SocioId" = ${olvido.id} AND "FechaSalida" IS NULL`)
   await reqLector(lector, 'GET', '/acceso/ocupacion')
-  r = await req(admin, 'GET', `/socios/${conApto.id}/asistencias`); const visita = (r.d.items ?? r.d)[0]
+  r = await req(admin, 'GET', `/socios/${olvido.id}/asistencias`); const visita = (r.d.items ?? r.d)[0]
   ok('si no marcó la salida, se cierra sola', visita.fechaSalida !== null && visita.salidaAutomatica, msg(r))
   sql(`UPDATE "Asistencias" SET "FechaEntrada" = "FechaEntrada" - interval '1 day', "FechaSalida" = "FechaSalida" - interval '1 day' WHERE "SocioId" = ${contado.id}`)
   e = await porDni(contado.dni); ok('sin accesos al día siguiente: no entra', !e.permitido && e.motivos.some((m) => m.includes('accesos del plan')), j(e))
-} else console.log('OMITIDA apto vencido, cierre automático y accesos agotados: no se encontró psql')
+} else console.log('OMITIDA cierre automático y accesos agotados: no se encontró psql')
 
 // ---------- QR ----------
 // Juan (del seed) tiene su cuota impaga fuera de plazo.

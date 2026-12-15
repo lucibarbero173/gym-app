@@ -1,6 +1,6 @@
 import { useArchivoPrivado } from '../utils/archivoPrivado'
 
-/** Imagen privada (foto de progreso, certificado): se pide con el token, nunca por URL pública. */
+/** Imagen privada (foto de progreso, comprobante): se pide con el token, nunca por URL pública. */
 export function ImagenPrivada({ ruta, alt, className = '' }: { ruta: string; alt: string; className?: string }) {
   const { url, error } = useArchivoPrivado(ruta)
   if (error) return <div className={`imagen-privada imagen-error ${className}`} role="img" aria-label={`${alt}: no se pudo cargar`} />

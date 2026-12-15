@@ -5,12 +5,8 @@ public enum TipoNotificacion
     CuotaPorVencer,
     RecordatorioPago,
     SinVenir,
-    AptoPorVencer,
     Cumpleanios,
     SubirCarga,
-    AptoParaRevisar,
-    AptoAprobado,
-    AptoRechazado,
     /// <summary>Resumen diario para la administración (agrupa varios socios).</summary>
     Resumen,
     MedallaGanada,

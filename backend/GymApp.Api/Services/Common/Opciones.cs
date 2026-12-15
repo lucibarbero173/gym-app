@@ -72,7 +72,7 @@ public class AlmacenamientoOptions
     public const string Seccion = "Almacenamiento";
 
     /// <summary>
-    /// Carpeta de los archivos privados (fotos de progreso, certificados). Tiene que estar fuera de wwwroot.
+    /// Carpeta de los archivos privados (fotos de progreso, comprobantes). Tiene que estar fuera de wwwroot.
     /// Si es relativa, se toma desde la carpeta del proyecto (ContentRoot).
     /// </summary>
     public string Ruta { get; set; } = "App_Data/privado";
@@ -96,9 +96,6 @@ public class AlertasOptions
 
     /// <summary>Días sin venir a partir de los cuales se avisa (al socio, a su profe y a la administración).</summary>
     public int DiasSinVenir { get; set; } = 15;
-
-    /// <summary>Días antes del vencimiento del apto físico en que se avisa.</summary>
-    public int DiasAvisoApto { get; set; } = 15;
 
     /// <summary>Días antes de un mantenimiento preventivo en que se avisa a la administración.</summary>
     public int DiasAvisoMantenimiento { get; set; } = 7;

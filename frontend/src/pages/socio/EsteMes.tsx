@@ -1,13 +1,13 @@
-import { CalendarDays, Flame, ShieldCheck, Scale } from 'lucide-react'
+import { CalendarDays, Flame, Scale } from 'lucide-react'
 import type { DashboardSocio } from '../../api/tipos'
 import { StatTile, Tarjeta } from '../../components/ui'
-import { diferencia, duracion, fecha, fechaCorta, kg, textoApto, textoCertificado } from '../../utils/formato'
+import { diferencia, duracion, fechaCorta, kg } from '../../utils/formato'
 import { Link } from 'react-router'
 import { useState } from 'react'
 
 const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
-/** Resumen del mes del socio: días entrenados, calorías estimadas, peso y apto físico. */
+/** Resumen del mes del socio: días entrenados, calorías estimadas y peso. */
 export function EsteMes({ d }: { d: DashboardSocio }) {
   // La fecha se toma una vez al montar (no en cada render).
   const [hoy] = useState(() => new Date())
@@ -50,20 +50,6 @@ export function EsteMes({ d }: { d: DashboardSocio }) {
               : d.peso.diferencia !== null
                 ? `${diferencia(d.peso.diferencia)} kg desde el ${fechaCorta(d.peso.comparadoCon!)}`
                 : `Cargado el ${fechaCorta(d.peso.fecha)}`
-          }
-        />
-        <StatTile
-          titulo="Apto físico"
-          valor={textoApto[d.apto.situacion]}
-          icono={ShieldCheck}
-          tono={d.apto.situacion === 'Vencido' ? 'error' : d.apto.situacion === 'PorVencer' || d.apto.situacion === 'SinCargar' ? 'aviso' : undefined}
-          to="/socio/evolucion?tab=apto"
-          detalle={
-            d.apto.vencimiento
-              ? `Vence el ${fecha(d.apto.vencimiento)}${d.apto.pendiente ? ' · hay uno nuevo en revisión' : ''}`
-              : d.apto.pendiente
-                ? textoCertificado.Pendiente
-                : 'Subí tu certificado'
           }
         />
       </div>

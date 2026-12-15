@@ -1,4 +1,4 @@
-// Fase 4: evolución, fotos privadas, aptos y dashboard del socio.
+// Fase 4: evolución, fotos privadas y dashboard del socio.
 import { readFileSync } from 'node:fs'
 import { CLAVE_ADMIN, CLAVE_DEV, FOTO, bajar, dia, fin, hoy, login, msg, ok, req, subir } from './comun.mjs'
 
@@ -69,36 +69,13 @@ r = await req(socio, 'DELETE', `/mi/fotos/${foto.id}`); ok('borra la foto', r.s 
 f = await bajar(socio, `/mi/fotos/${foto.id}/archivo`); ok('foto borrada → 404', f.s === 404)
 await req(socio, 'PUT', '/mi/privacidad', { compartirFotosConProfesores: false })
 
-// ---------- Apto físico ----------
-const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF')
-r = await subir(socio, '/mi/apto', { archivo: new File([pdf], 'apto.pdf', { type: 'application/pdf' }), vencimiento: dia(-1) }); ok('apto vencido → 400', r.s === 400, msg(r))
-r = await subir(socio, '/mi/apto', { archivo: new File([Buffer.from('hola')], 'apto.txt'), vencimiento: dia(200) }); ok('apto que no es PDF ni imagen → 400', r.s === 400, msg(r))
-r = await subir(socio, '/mi/apto', { archivo: new File([pdf], 'apto.pdf', { type: 'application/pdf' }), vencimiento: dia(300) }); ok('socio sube apto → pendiente', r.s === 200 && r.d.pendiente?.estado === 'Pendiente', msg(r))
-const situacionAntes = r.d.situacion
-r = await subir(socio, '/mi/apto', { archivo: new File([pdf], 'apto.pdf', { type: 'application/pdf' }), vencimiento: dia(365) }); ok('nuevo reemplaza al pendiente', r.s === 200 && r.d.certificados.filter((c) => c.estado === 'Pendiente').length === 1 && r.d.pendiente.vencimiento === dia(365))
-const pendienteId = r.d.pendiente.id
-f = await bajar(socio, `/mi/apto/${pendienteId}/archivo`); ok('socio baja su certificado (pdf)', f.s === 200 && f.tipo === 'application/pdf')
-r = await req(admin, 'GET', '/aptos/pendientes'); ok('admin ve pendientes', r.s === 200 && r.d.some((p) => p.id === pendienteId && p.socio === 'Juan Prueba'))
-r = await req(carla, 'GET', '/aptos/pendientes'); ok('profe → 403 en aptos', r.s === 403)
-f = await bajar(carla, `/aptos/${pendienteId}/archivo`); ok('profe no baja certificados → 403', f.s === 403)
-f = await bajar(admin, `/aptos/${pendienteId}/archivo`); ok('admin baja el certificado', f.s === 200 && f.tipo === 'application/pdf')
-r = await req(admin, 'PUT', `/aptos/${pendienteId}/aprobar`, { vencimiento: dia(360) }); ok('admin aprueba (corrigiendo fecha)', r.s === 200 && r.d.situacion === 'Vigente' && r.d.vencimiento >= dia(360), `${situacionAntes} → ${r.d.situacion}`)
-r = await req(admin, 'PUT', `/aptos/${pendienteId}/aprobar`, { vencimiento: dia(360) }); ok('aprobar dos veces → 400', r.s === 400, msg(r))
-r = await req(admin, 'GET', `/socios/${juanId}/acceso`); ok('acceso ya no avisa por apto', r.s === 200 && !JSON.stringify(r.d).toLowerCase().includes('apto'), JSON.stringify(r.d).slice(0, 200))
-r = await subir(socio, '/mi/apto', { archivo: new File([base], 'apto.jpg', { type: 'image/jpeg' }), vencimiento: dia(400) }); ok('socio sube apto en foto', r.s === 200 && r.d.pendiente && !r.d.pendiente.esPdf)
-const otroId = r.d.pendiente.id
-r = await req(admin, 'PUT', `/aptos/${otroId}/rechazar`, { motivo: ' ' }); ok('rechazar sin motivo → 400', r.s === 400)
-r = await req(admin, 'PUT', `/aptos/${otroId}/rechazar`, { motivo: 'No se lee la firma del médico' }); ok('admin rechaza', r.s === 200 && r.d.certificados.find((c) => c.id === otroId).estado === 'Rechazado' && r.d.vencimiento >= dia(360))
-r = await subir(admin, `/socios/${juanId}/aptos`, { archivo: new File([pdf], 'apto.pdf', { type: 'application/pdf' }), vencimiento: dia(420) }); ok('admin carga apto → aprobado directo', r.s === 200 && r.d.vencimiento === dia(420) && r.d.certificados[0].estado === 'Aprobado' && !r.d.certificados[0].subidoPorSocio)
-r = await req(admin, 'PUT', `/socios/${juanId}/apto`, { vencimiento: dia(10) }); ok('endpoint viejo de fecha suelta ya no existe', r.s === 404 || r.s === 405, String(r.s))
-
 // ---------- Dashboard ----------
 r = await req(socio, 'GET', '/mi/dashboard'); const d = r.d
 ok('dashboard', r.s === 200, msg(r))
 ok('días entrenados y calendario', d.diasEntrenadosMes >= 1 && d.diasDelMes.length === d.diasEntrenadosMes, `${d.diasEntrenadosMes} días, ${d.minutosMes} min, mes anterior ${d.diasEntrenadosMesAnterior}`)
 ok('calorías estimadas con su peso', (d.minutosMes === 0 || d.caloriasEstimadas > 0) && d.caloriasConPesoReferencia === false, `${d.caloriasEstimadas} kcal`)
 ok('peso con comparación', d.peso?.actual === 78.9 && d.peso.diferencia !== null, JSON.stringify(d.peso))
-ok('apto y objetivos', d.apto.situacion === 'Vigente' && d.objetivos.peso?.meta === 78 && d.objetivos.dias?.meta === 3, JSON.stringify(d.objetivos.dias))
+ok('objetivos', d.objetivos.peso?.meta === 78 && d.objetivos.dias?.meta === 3, JSON.stringify(d.objetivos.dias))
 r = await req(carla, 'GET', '/mi/dashboard'); ok('profe → 403 en dashboard de socio', r.s === 403)
 
 fin()
